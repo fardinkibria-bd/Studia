@@ -511,7 +511,7 @@ export default function Calendar() {
                           </div>
                         </div>
                         {e.time && (
-                          <span className="text-xs text-fg-subtle shrink-0">
+                          <span className="text-sm text-brand-500 shrink-0">
                             {e.time}
                           </span>
                         )}
@@ -532,7 +532,7 @@ export default function Calendar() {
                                 ? deleteSession(e.id)
                                 : deleteEvent(e.id)
                             }
-                            className="p-1.5 rounded-lg hover:bg-danger/10 text-fg-subtle hover:text-danger"
+                            className="p-1.5 rounded-lg hover:bg-danger/10 text-warning dark:text-fg-subtle hover:text-danger"
                           >
                             <Trash2 className="w-3.5 h-3.5" />
                           </button>

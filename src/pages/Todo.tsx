@@ -218,7 +218,7 @@ export default function Todo() {
                       checked: t.completed,
                       variant: "success",
                       description: t.description ? (
-                        <p className="text-xs text-fg-muted line-clamp-2">
+                        <p className="text-xs text-bg-surface line-clamp-2">
                           {t.description}
                         </p>
                       ) : undefined,

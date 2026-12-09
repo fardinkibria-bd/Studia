@@ -47,7 +47,8 @@ export default function Analytics() {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const datum: any = payload[0]?.payload;
     const isProductivity =
-      datum && typeof datum.score === "number" &&
+      datum &&
+      typeof datum.score === "number" &&
       (datum.added !== undefined || datum.completed !== undefined);
     // Time by Subject pie carries an `hours` field on each slice's datum;
     // show it in hours to match the legend instead of raw minutes.
@@ -227,18 +228,15 @@ export default function Analytics() {
     // down per category so the tooltip can show "done / added" for each type.
     const countFor = (startIso: string, endIso: string) => {
       const added = {
-        hw: data.homework.filter((h) =>
-          inWindow(h.createdAt, startIso, endIso),
-        ).length,
-        todo: data.todos.filter((t) =>
-          inWindow(t.createdAt, startIso, endIso),
-        ).length,
+        hw: data.homework.filter((h) => inWindow(h.createdAt, startIso, endIso))
+          .length,
+        todo: data.todos.filter((t) => inWindow(t.createdAt, startIso, endIso))
+          .length,
         revision: data.revisions.filter((r) =>
           inWindow(r.createdAt, startIso, endIso),
         ).length,
-        goal: data.goals.filter((g) =>
-          inWindow(g.createdAt, startIso, endIso),
-        ).length,
+        goal: data.goals.filter((g) => inWindow(g.createdAt, startIso, endIso))
+          .length,
       };
 
       const completed = {
@@ -262,7 +260,9 @@ export default function Analytics() {
       const totalCompleted =
         completed.hw + completed.todo + completed.revision + completed.goal;
       const score =
-        totalAdded > 0 ? Math.round((totalCompleted / totalAdded) * 1000) / 10 : 0;
+        totalAdded > 0
+          ? Math.round((totalCompleted / totalAdded) * 1000) / 10
+          : 0;
       return { added, completed, totalAdded, totalCompleted, score };
     };
 
@@ -308,8 +308,10 @@ export default function Analytics() {
       const monthEnd = toLocalISO(
         new Date(d.getFullYear(), d.getMonth() + 1, 0),
       );
-      const { added, completed, totalAdded, totalCompleted, score } =
-        countFor(monthStart, monthEnd);
+      const { added, completed, totalAdded, totalCompleted, score } = countFor(
+        monthStart,
+        monthEnd,
+      );
       return {
         label: d.toLocaleDateString("en-US", { month: "short" }),
         score,
@@ -319,7 +321,6 @@ export default function Analytics() {
       };
     });
   }, [data.homework, data.todos, data.revisions, data.goals, prodRange]);
-
 
   // Subject performance
   const subjectPerformance = useMemo(() => {
@@ -642,7 +643,9 @@ export default function Analytics() {
       <Card delay={0.2}>
         <div className="p-5 border-b border-border-default flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <div>
-            <h3 className="font-titles text-bg-surface">Productivity Pattern</h3>
+            <h3 className="font-titles text-bg-surface">
+              Productivity Pattern
+            </h3>
             <p className="text-xs text-bg-surface mt-0.5">
               Productivity score (0–100) = completed ÷ added across homework,
               to-dos, revisions &amp; goals

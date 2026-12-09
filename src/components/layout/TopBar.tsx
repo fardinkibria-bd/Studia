@@ -62,7 +62,7 @@ export function TopBar({ current, onOpenMobileNav, onBack }: TopBarProps) {
 
         <button
           onClick={toggle}
-          className="w-10 h-10 rounded-lg flex items-center justify-center text-bg-surface hover:text-fg hover:bg-bg-muted transition-colors"
+          className="w-10 h-10 rounded-lg flex items-center justify-center text-bg-surface hover:text-white hover:bg-brand-400/85 transition-colors"
           aria-label="Toggle theme"
         >
           <motion.div

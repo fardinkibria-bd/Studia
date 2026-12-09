@@ -34,7 +34,9 @@ export default function Settings() {
   const [resetOpen, setResetOpen] = useState(false);
 
   const exportData = () => {
-    const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+    const blob = new Blob([JSON.stringify(data, null, 2)], {
+      type: "application/json",
+    });
     const url = URL.createObjectURL(blob);
     const anchor = document.createElement("a");
     anchor.href = url;
@@ -49,14 +51,23 @@ export default function Settings() {
     try {
       const parsed: unknown = JSON.parse(await file.text());
       const normalized = normalizeAppData(parsed);
-      if (!normalized) throw new Error("This file does not look like a Studia backup");
-      if (!window.confirm("Import this backup and replace the data currently in this browser? Download a backup first if you want to keep it.")) return;
+      if (!normalized)
+        throw new Error("This file does not look like a Studia backup");
+      if (
+        !window.confirm(
+          "Import this backup and replace the data currently in this browser? Download a backup first if you want to keep it.",
+        )
+      )
+        return;
       update((current) => {
         Object.assign(current, normalized);
       });
       toast("Backup imported", "success");
     } catch (error) {
-      toast(error instanceof Error ? error.message : "Could not import backup", "error");
+      toast(
+        error instanceof Error ? error.message : "Could not import backup",
+        "error",
+      );
     }
   };
 
@@ -161,7 +172,10 @@ export default function Settings() {
         </div>
         <div className="p-5 grid grid-cols-3 gap-4">
           <div>
-            <label htmlFor="pomodoro-focus" className="text-sm font-medium block mb-2">
+            <label
+              htmlFor="pomodoro-focus"
+              className="text-sm font-medium block mb-2"
+            >
               Focus (min)
             </label>
             <Input
@@ -179,7 +193,10 @@ export default function Settings() {
             />
           </div>
           <div>
-            <label htmlFor="pomodoro-break" className="text-sm font-medium block mb-2">
+            <label
+              htmlFor="pomodoro-break"
+              className="text-sm font-medium block mb-2"
+            >
               Break (min)
             </label>
             <Input
@@ -197,7 +214,10 @@ export default function Settings() {
             />
           </div>
           <div>
-            <label htmlFor="weekly-goal" className="text-sm font-medium block mb-2">
+            <label
+              htmlFor="weekly-goal"
+              className="text-sm font-medium block mb-2"
+            >
               Weekly goal (h)
             </label>
             <Input
@@ -280,11 +300,11 @@ export default function Settings() {
                     }}
                   />
                   <div className="flex-1 min-w-0">
-                    <p className="text-sm text-purple-500 font-medium truncate">{s.name}</p>
+                    <p className="text-sm text-purple-500 font-medium truncate">
+                      {s.name}
+                    </p>
                     {s.teacher && (
-                      <p className="text-xs text-black truncate">
-                        {s.teacher}
-                      </p>
+                      <p className="text-xs text-black truncate">{s.teacher}</p>
                     )}
                   </div>
                   <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition-opacity">
@@ -321,15 +341,63 @@ export default function Settings() {
           <Monitor className="w-4 h-4 text-brand-500" />
           <h3 className="font-titles text-bg-surface">Data Management</h3>
           <div className="hidden sm:flex flex-wrap gap-5 ml-auto">
-                <Button variant="secondary" onClick={exportData} className="hover:bg-brand-500 hover:text-white"><Download className="w-4 h-4" /> Export backup</Button>
-                <Button variant="secondary" onClick={() => document.getElementById("studia-backup-file")?.click()} className="hover:bg-brand-500 hover:text-white"><Upload className="w-4 h-4" /> Import backup</Button>
-                <input id="studia-backup-file" type="file" accept="application/json,.json" className="sr-only" aria-label="Choose a Studia JSON backup" onChange={(event) => { void importData(event.target.files?.[0]); event.target.value = ""; }} />
+            <Button
+              variant="secondary"
+              onClick={exportData}
+              className="hover:bg-brand-500 hover:text-white"
+            >
+              <Download className="w-4 h-4" /> Export backup
+            </Button>
+            <Button
+              variant="secondary"
+              onClick={() =>
+                document.getElementById("studia-backup-file")?.click()
+              }
+              className="hover:bg-brand-500 hover:text-white"
+            >
+              <Upload className="w-4 h-4" /> Import backup
+            </Button>
+            <input
+              id="studia-backup-file"
+              type="file"
+              accept="application/json,.json"
+              className="sr-only"
+              aria-label="Choose a Studia JSON backup"
+              onChange={(event) => {
+                void importData(event.target.files?.[0]);
+                event.target.value = "";
+              }}
+            />
           </div>
         </div>
         <div className="p-2 border-b border-border-default flex sm:hidden items-center gap-5">
-                <Button variant="secondary" onClick={exportData} className="hover:bg-brand-500 hover:text-white"><Download className="w-4 h-4" /> Export backup</Button>
-                <Button variant="secondary" onClick={() => document.getElementById("studia-backup-file")?.click()} className="hover:bg-brand-500 hover:text-white"><Upload className="w-4 h-4" /> Import backup</Button>
-                <input id="studia-backup-file" type="file" accept="application/json,.json" className="sr-only" aria-label="Choose a Studia JSON backup" onChange={(event) => { void importData(event.target.files?.[0]); event.target.value = ""; }} />
+          <Button
+            variant="secondary"
+            onClick={exportData}
+            className="hover:bg-brand-500 hover:text-white"
+          >
+            <Download className="w-4 h-4" /> Export backup
+          </Button>
+          <Button
+            variant="secondary"
+            onClick={() =>
+              document.getElementById("studia-backup-file")?.click()
+            }
+            className="hover:bg-brand-500 hover:text-white"
+          >
+            <Upload className="w-4 h-4" /> Import backup
+          </Button>
+          <input
+            id="studia-backup-file"
+            type="file"
+            accept="application/json,.json"
+            className="sr-only"
+            aria-label="Choose a Studia JSON backup"
+            onChange={(event) => {
+              void importData(event.target.files?.[0]);
+              event.target.value = "";
+            }}
+          />
         </div>
         <div className="p-5">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 p-4 rounded-xl bg-danger/5 border border-danger/20">

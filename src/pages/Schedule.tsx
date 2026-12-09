@@ -269,7 +269,7 @@ export default function Schedule() {
                         <div className="flex-1 min-w-0">
                           <div className="flex items-center gap-2">
                             {item.isBreak && (
-                              <Coffee className="w-4 h-4 text-fg-subtle shrink-0" />
+                              <Coffee className="w-4 h-4 text-purple-500 dark:text-fg-subtle shrink-0" />
                             )}
                             <PlayfulStrike
                               checked={item.completed}

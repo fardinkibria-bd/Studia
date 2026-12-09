@@ -242,8 +242,14 @@ export default function Dashboard({ onNavigate }: DashboardProps) {
 
         {/* Upcoming exams */}
         <Card delay={0.25}>
-          <div className="p-5 border-b border-border-default">
+          <div className="p-5 border-b border-border-default flex items-center justify-between">
             <h3 className="font-titles text-bg-surface">Upcoming Exams</h3>
+            <button
+              onClick={() => goTo?.("exams")}
+              className="text-xs text-brand-500 hover:underline flex items-center gap-1"
+            >
+              View <ArrowRight className="w-3 h-3" />
+            </button>
           </div>
           <div className="p-5">
             {upcomingExams.length === 0 ? (
@@ -370,9 +376,9 @@ export default function Dashboard({ onNavigate }: DashboardProps) {
             <h3 className="font-titles text-bg-surface">Revision Due</h3>
             <button
               onClick={() => goTo?.("revision")}
-              className="text-xs text-brand-500 hover:underline"
+              className="text-xs text-brand-500 hover:underline flex items-center gap-1"
             >
-              View
+              View <ArrowRight className="w-3 h-3" />
             </button>
           </div>
           <div className="p-5">
@@ -436,7 +442,7 @@ export default function Dashboard({ onNavigate }: DashboardProps) {
                 action={
                   <button
                     onClick={() => goTo?.("goals")}
-                    className="px-4 h-10 rounded-xl bg-brand-500 text-white text-sm font-medium hover:bg-brand-600 transition-colors"
+                    className="px-4 h-10 rounded-xl bg-green-700/95 text-white text-sm font-medium hover:bg-brand-600 transition-colors"
                   >
                     Add a goal
                   </button>
@@ -480,9 +486,9 @@ export default function Dashboard({ onNavigate }: DashboardProps) {
             <h3 className="font-titles text-bg-surface">To-Do</h3>
             <button
               onClick={() => goTo?.("todo")}
-              className="text-xs text-brand-500 hover:underline"
+              className="text-xs text-brand-500 hover:underline flex items-center gap-1"
             >
-              View
+              View <ArrowRight className="w-3 h-3" />
             </button>
           </div>
           <div className="p-5">
