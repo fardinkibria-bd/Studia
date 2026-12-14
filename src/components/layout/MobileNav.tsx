@@ -3,7 +3,7 @@ import { X } from "lucide-react";
 import { NAV_ITEMS } from "@/lib/nav";
 import { useTheme } from "@/store/ThemeContext";
 import { useStore } from "@/store/StoreContext";
-import { activeStreak } from "@/lib/utils";
+import { activeStreak, cn } from "@/lib/utils";
 
 interface MobileNavProps {
   open: boolean;
@@ -13,6 +13,13 @@ interface MobileNavProps {
   onNavigate: (id: string) => void;
 }
 
+const BOTTOM_ITEMS = ["dashboard", "schedule", "homework", "exams", "calendar"];
+
+/**
+ * Mobile chrome: a slide-in drawer with the full navigation and a bottom tab
+ * bar for the primary destinations. Both share the monochrome tone system —
+ * active state is ink on a soft panel, never a colored glow.
+ */
 export function MobileNav({
   open,
   onClose,
@@ -22,16 +29,7 @@ export function MobileNav({
 }: MobileNavProps) {
   const { reducedMotion } = useTheme();
   const { data } = useStore();
-
-  const main = NAV_ITEMS.filter((n) =>
-    [
-      "dashboard",
-      "schedule",
-      "homework",
-      "exams",
-      "calendar",
-    ].includes(n.id),
-  );
+  const main = NAV_ITEMS.filter((n) => BOTTOM_ITEMS.includes(n.id));
 
   return (
     <>
@@ -41,6 +39,7 @@ export function MobileNav({
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
+            transition={{ duration: reducedMotion ? 0 : 0.2 }}
             className="fixed inset-0 z-40 bg-black/40 backdrop-blur-sm lg:hidden"
             onClick={onClose}
           />
@@ -60,21 +59,21 @@ export function MobileNav({
               <div className="flex items-center gap-2.5">
                 <img
                   src={`${import.meta.env.BASE_URL}logo.jpg`}
-                  alt="Studia"
-                  className="w-9 h-9 rounded-xl object-cover"
+                  alt=""
+                  className="w-8 h-8 rounded-[9px] object-cover border border-border-default"
                 />
-                <span className="font-brand font-bold text-2xl text-info">
-                  Studia
-                </span>
+                <span className="font-brand text-2xl text-fg">Studia</span>
               </div>
               <button
                 onClick={onClose}
-                className="text-bg-surface hover:text-fg"
+                aria-label="Close menu"
+                className="w-9 h-9 rounded-[10px] text-fg-muted hover:text-fg hover:bg-bg-muted transition-colors flex items-center justify-center"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
-            <nav className="font-titles flex-1 px-3 py-4 space-y-1 overflow-y-auto">
+
+            <nav className="flex-1 px-3 py-4 space-y-0.5 overflow-y-auto">
               {NAV_ITEMS.map((item) => {
                 const active = current === item.id;
                 return (
@@ -84,26 +83,33 @@ export function MobileNav({
                       onNavigate(item.id);
                       onClose();
                     }}
-                    className={`relative w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-colors ${
+                    aria-current={active ? "page" : undefined}
+                    className={cn(
+                      "relative w-full flex items-center gap-3 px-3 py-2.5 rounded-[10px] font-title text-sm font-medium transition-colors",
                       active
-                        ? "text-brand-500 border border-bg-surface sidebar-paper-active"
-                        : "text-bg-surface hover:text-fg hover:bg-bg-muted"
-                    }`}
+                        ? "bg-bg-surface border border-border-default text-fg"
+                        : "text-fg-muted hover:text-fg hover:bg-bg-muted/60",
+                    )}
                   >
                     <item.icon
-                      className={`w-5 h-5 shrink-0 ${active ? "text-purple-500/80 dark:text-brand-500" : "text-green-700 dark:text-brand-500/60"}`}
+                      className={cn(
+                        "w-[18px] h-[18px] shrink-0",
+                        item.iconColor,
+                        active ? "opacity-100" : "opacity-70",
+                      )}
                     />
                     <span>{item.label}</span>
                   </button>
                 );
               })}
             </nav>
+
             <div className="p-3 border-t border-border-default">
-              <div className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl bg-green-700">
-                <span className="text-warning">🔥</span>
+              <div className="flex items-center gap-2.5 px-3 py-2.5 rounded-[10px] border border-border-default bg-bg-elevated">
+                <span className="text-fg text-lg leading-none">🔥</span>
                 <div>
-                  <p className="text-xs font-greeting text-fg-subtle">Current streak</p>
-                  <p className="text-sm font-semibold text-fg">
+                  <p className="text-xs text-fg-muted">Current streak</p>
+                  <p className="text-sm font-medium text-fg tabular-nums">
                     {activeStreak(data.streak)} days
                   </p>
                 </div>
@@ -114,25 +120,35 @@ export function MobileNav({
       </AnimatePresence>
 
       {/* Bottom nav — mobile only */}
-      <nav className="font-titles text-xs fixed bottom-0 left-0 right-0 z-30 glass bg-bg-base border-t-2 border-bg-surface flex items-center justify-around px-2 h-16 lg:hidden">
+      <nav className="fixed bottom-0 left-0 right-0 z-30 glass-strong border-t border-border-default flex items-center justify-around px-2 h-16 lg:hidden">
         {main.map((item) => {
           const active = current === item.id;
           return (
             <button
               key={item.id}
               onClick={() => onNavigate(item.id)}
-              className={`relative flex flex-col items-center gap-0.5 px-3 py-1.5 rounded-lg transition-colors min-w-[44px] min-h-[44px] justify-center ${
-                active
-                  ? "text-brand-500 border border-bg-surface sidebar-paper-active"
-                  : " "
-              }`}
+              aria-current={active ? "page" : undefined}
+              className={cn(
+                "relative flex flex-col items-center gap-0.5 px-3 py-1.5 rounded-[10px] font-title transition-colors min-w-[44px] min-h-[44px] justify-center",
+                active ? "text-fg" : "text-fg-subtle hover:text-fg",
+              )}
             >
+              {active && (
+                <motion.span
+                  layoutId="mobile-tab-active"
+                  className="absolute inset-0 rounded-[10px] bg-bg-muted"
+                  transition={{ type: "spring", stiffness: 400, damping: 35 }}
+                  aria-hidden
+                />
+              )}
               <item.icon
-                className={`w-5 h-5 shrink-0 relative ${active ? "text-purple-500/80 dark:text-brand-500" : "text-green-600/70 dark:text-brand-500/60"}`}
+                className={cn(
+                  "w-[18px] h-[18px] shrink-0 relative transition-colors",
+                  item.iconColor,
+                  active ? "opacity-100" : "opacity-70",
+                )}
               />
-              <span
-                className={`text-[10px] font-medium ${active ? "text-brand-500 dark:text-brand-500" : "text-bg-surface dark:text-brand-500/60"}`}
-              >
+              <span className="text-[10px] font-medium relative">
                 {item.label}
               </span>
             </button>
@@ -140,8 +156,8 @@ export function MobileNav({
         })}
         <button
           onClick={onOpen}
-          className="flex flex-col items-center gap-0.5 px-3 py-1.5 rounded-lg text-bg-surface min-w-[44px] min-h-[44px] justify-center"
-          aria-label="More"
+          className="flex flex-col items-center gap-0.5 px-3 py-1.5 rounded-[10px] text-fg-subtle hover:text-fg min-w-[44px] min-h-[44px] justify-center transition-colors"
+          aria-label="More destinations"
         >
           <div className="flex gap-0.5">
             <div className="w-1 h-1 rounded-full bg-current" />

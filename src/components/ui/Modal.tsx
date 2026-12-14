@@ -119,7 +119,8 @@ export function Modal({
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 backdrop-blur-sm"
+            transition={{ duration: 0.2 }}
+            className="fixed inset-0 bg-ink/45 dark:bg-black/60 backdrop-blur-sm"
             onClick={onClose}
           />
           <motion.div
@@ -139,19 +140,19 @@ export function Modal({
                 ? { opacity: 0 }
                 : { opacity: 0, y: 20, scale: 0.96 }
             }
-            transition={{ type: "spring", stiffness: 400, damping: 30 }}
-            className={`relative w-full ${sizes[size]} glass-strong rounded-t-3xl sm:rounded-2xl shadow-float max-h-[90vh] flex flex-col dark:bg-bg-surface/60`}
+            transition={{ duration: reducedMotion ? 0 : 0.3, ease: [0.16, 1, 0.3, 1] }}
+            className={`relative w-full ${sizes[size]} rounded-2xl shadow-float max-h-[90vh] flex flex-col border border-border-default bg-bg-elevated dark:bg-bg-surface`}
           >
             {(title || description) && (
-              <div className="p-5 border-b border-bg-muted flex items-start justify-between gap-4">
+              <div className="px-6 py-5 border-b border-border-default flex items-start justify-between gap-4">
                 <div>
                   {title && (
-                    <h2 id={titleId} className="text-lg font-semibold text-purple-500">
+                    <h2 id={titleId} className="font-display text-xl font-medium tracking-tight text-fg">
                       {title}
                     </h2>
                   )}
                   {description && (
-                    <p className="text-sm text-bg-surface mt-1">
+                    <p className="text-sm text-fg-muted mt-1">
                       {description}
                     </p>
                   )}
@@ -160,20 +161,20 @@ export function Modal({
                   type="button"
                   onClick={onClose}
                   aria-label="Close dialog"
-                  className="text-bg-surface hover:text-green-700 transition-colors shrink-0"
+                  className="text-fg-muted hover:text-fg transition-colors shrink-0 rounded-md"
                 >
                   <X className="w-5 h-5" />
                 </button>
               </div>
             )}
-            <div className="p-5 overflow-y-auto flex-1">{children}</div>
+            <div className="px-6 py-5 overflow-y-auto flex-1">{children}</div>
             {footer && (
-              <div className="p-4 border-t border-bg-muted flex justify-end gap-2">
+              <div className="px-6 py-4 border-t border-border-default flex justify-end gap-2">
                 {footer}
               </div>
             )}
             {!footer && defaultFooter && (
-              <div className="p-4 border-t border-border-default flex justify-end gap-2">
+              <div className="px-6 py-4 border-t border-border-default flex justify-end gap-2">
                 {defaultFooter}
               </div>
             )}

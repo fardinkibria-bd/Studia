@@ -19,8 +19,10 @@ import {
 import { TrendingUp, Clock, Target, Flame } from "lucide-react";
 import { useStore } from "@/store/StoreContext";
 import { useTheme } from "@/store/ThemeContext";
-import { Card } from "@/components/ui/Card";
+import { Card, PageHeader } from "@/components/ui/Card";
 import { Progress } from "@/components/ui/Progress";
+import { Segmented } from "@/components/ui/Segmented";
+import { StatCard } from "@/components/ui/StatCard";
 import { DAYS, completionRate, toLocalISO, activeStreak } from "@/lib/utils";
 
 type Range = "daily" | "weekly" | "monthly";
@@ -34,10 +36,14 @@ export default function Analytics() {
   const [prodRange, setProdRange] = useState<Range>("weekly");
 
   const isDark = theme === "dark";
-  const gridColor = isDark ? "rgba(148,163,184,0.1)" : "rgba(148,163,184,0.15)";
-  const axisColor = isDark ? "#64748b" : "#94a3b8";
-  const tooltipBg = isDark ? "rgb(23 28 41)" : "rgb(255 255 255)";
-  const tooltipBorder = isDark ? "rgb(36 43 61)" : "rgb(226 232 240)";
+  // Chart chrome follows the neutral tone ramp: faint cool-grey grids, grey
+  // axis ticks, and a paper tooltip in light mode / lifted surface in dark.
+  const gridColor = isDark ? "rgba(168,169,175,0.1)" : "rgba(125,126,133,0.14)";
+  const axisColor = isDark ? "#7d7e85" : "#7d7e85";
+  const tooltipBg = isDark ? "rgb(24 24 27)" : "rgb(255 255 255)";
+  const tooltipBorder = isDark ? "rgb(45 45 50)" : "rgb(220 220 225)";
+  const ink = "rgb(var(--success))";
+  const inkMuted = "rgb(var(--fg-subtle))";
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const CustomTooltip = ({ active, payload, label }: any) => {
@@ -59,7 +65,7 @@ export default function Analytics() {
         className="rounded-lg shadow-float px-3 py-2 text-xs border"
         style={{ background: tooltipBg, borderColor: tooltipBorder }}
       >
-        <p className="font-medium text-purple-500 mb-1">{label}</p>
+        <p className="font-medium text-fg mb-1">{label}</p>
         {isSubjectTime ? (
           <p style={{ color: datum.color }} className="font-medium">
             {datum.name}: {datum.hours}h
@@ -78,7 +84,7 @@ export default function Analytics() {
           ))
         )}
         {isProductivity && (
-          <div className="mt-1 pt-1 border-t border-border-default space-y-0.5 text-bg-surface">
+          <div className="mt-1 pt-1 border-t border-border-default space-y-0.5 text-fg-muted">
             <p>
               {datum.completed} completed / {datum.added} added
             </p>
@@ -356,85 +362,49 @@ export default function Analytics() {
   const hwCompletion = completionRate(data.homework);
 
   const stats = [
-    {
-      label: "Total Study Time",
-      value: `${totalHours}h`,
-      icon: Clock,
-      color: "text-brand-500",
-      bg: "bg-brand-500/10",
-    },
-    {
-      label: "Avg / Day (2wk)",
-      value: `${avgPerDay}h`,
-      icon: TrendingUp,
-      color: "text-info",
-      bg: "bg-info/10",
-    },
-    {
-      label: "Homework Done",
-      value: `${hwCompletion}%`,
-      icon: Target,
-      color: "text-success",
-      bg: "bg-success/10",
-    },
-    {
-      label: "Streak",
-      value: `${activeStreak(data.streak)}d`,
-      icon: Flame,
-      color: "text-warning",
-      bg: "bg-warning/10",
-    },
+    { label: "Total study time", value: `${totalHours}h`, icon: Clock },
+    { label: "Avg / day (2wk)", value: `${avgPerDay}h`, icon: TrendingUp },
+    { label: "Homework done", value: `${hwCompletion}%`, icon: Target },
+    { label: "Streak", value: `${activeStreak(data.streak)}d`, icon: Flame },
   ];
 
   return (
     <div className="p-4 lg:p-6 space-y-6 max-w-7xl mx-auto">
-      <div>
-        <h2 className="text-2xl lg:text-3xl font-title font-bold tracking-tight">
-          Analytics
-        </h2>
-        <p className="text-bg-surface text-sm mt-1">
-          Understand your patterns. Study smarter.
-        </p>
-      </div>
+      <PageHeader
+        title="Analytics"
+        description="Understand your patterns. Study smarter."
+      />
 
       {/* Stats */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 lg:gap-4">
         {stats.map((s, i) => (
-          <Card key={s.label} delay={i * 0.05} hover>
-            <div className="p-4 flex items-start justify-between">
-              <div>
-                <p className="text-xs text-bg-surface">{s.label}</p>
-                <p className="text-xl text-purple-500 lg:text-2xl font-bold mt-1">
-                  {s.value}
-                </p>
-              </div>
-              <div
-                className={`w-10 h-10 rounded-xl ${s.bg} flex items-center justify-center shrink-0`}
-              >
-                <s.icon className={`w-5 h-5 ${s.color}`} />
-              </div>
-            </div>
-          </Card>
+          <StatCard
+            key={s.label}
+            label={s.label}
+            value={s.value}
+            icon={s.icon}
+            delay={i * 0.05}
+          />
         ))}
       </div>
 
       {/* Study time chart */}
       <Card>
         <div className="p-5 border-b border-border-default flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-          <h3 className="font-titles text-bg-surface dark:text-fg">
-            Study Time
+          <h3 className="font-display text-base font-medium text-fg">
+            Study time
           </h3>
-          <div className="inline-flex p-1 border border-bg-surface rounded-xl gap-1 self-start dark:border-border-default">
-            {(["daily", "weekly", "monthly"] as Range[]).map((r) => (
-              <button
-                key={r}
-                onClick={() => setRange(r)}
-                className={`px-3 py-1.5 text-sm font-medium rounded-lg capitalize transition-colors ${range === r ? "bg-brand-500 text-white shadow-soft" : "text-bg-surface dark:text-fg-subtle hover:text-green-600 dark:hover:text-brand-400"}`}
-              >
-                {r}
-              </button>
-            ))}
-          </div>
+          <Segmented
+            ariaLabel="Study time range"
+            className="self-start"
+            value={range}
+            onChange={(v) => setRange(v)}
+            options={[
+              { value: "daily", label: "Daily" },
+              { value: "weekly", label: "Weekly" },
+              { value: "monthly", label: "Monthly" },
+            ]}
+          />
         </div>
         <div className="p-5">
           <ResponsiveContainer width="100%" height={280}>
@@ -444,16 +414,8 @@ export default function Analytics() {
             >
               <defs>
                 <linearGradient id="studyGradient" x1="0" y1="0" x2="0" y2="1">
-                  <stop
-                    offset="5%"
-                    stopColor="rgb(var(--brand-500))"
-                    stopOpacity={0.3}
-                  />
-                  <stop
-                    offset="95%"
-                    stopColor="rgb(var(--brand-500))"
-                    stopOpacity={0}
-                  />
+                  <stop offset="5%" stopColor={ink} stopOpacity={0.22} />
+                  <stop offset="95%" stopColor={ink} stopOpacity={0} />
                 </linearGradient>
               </defs>
               <CartesianGrid strokeDasharray="3 3 " stroke={gridColor} />
@@ -475,7 +437,7 @@ export default function Analytics() {
                 type="monotone"
                 dataKey="minutes"
                 name="Minutes"
-                stroke="rgb(var(--brand-500))"
+                stroke={ink}
                 strokeWidth={2.5}
                 fill="url(#studyGradient)"
                 animationDuration={reducedMotion ? 0 : 600}
@@ -489,7 +451,9 @@ export default function Analytics() {
         {/* Subject distribution */}
         <Card delay={0.05}>
           <div className="p-5 border-b border-border-default">
-            <h3 className="font-titles text-bg-surface">Time by Subject</h3>
+            <h3 className="font-display text-base font-medium text-fg">
+              Time by subject
+            </h3>
           </div>
           <div className="p-5">
             {subjectData.length === 0 ? (
@@ -528,7 +492,7 @@ export default function Analytics() {
                         className="w-3 h-3 rounded-full shrink-0"
                         style={{ backgroundColor: s.color }}
                       />
-                      <span className="flex-1 text-bg-surface truncate">
+                      <span className="flex-1 text-fg-muted truncate">
                         {s.name}
                       </span>
                       <span className="font-medium">
@@ -545,7 +509,9 @@ export default function Analytics() {
         {/* Homework trend */}
         <Card delay={0.1}>
           <div className="p-5 border-b border-border-default">
-            <h3 className="font-titles text-bg-surface">Homework Completion</h3>
+            <h3 className="font-display text-base font-medium text-fg">
+              Homework completion
+            </h3>
           </div>
           <div className="p-5">
             <ResponsiveContainer width="100%" height={220}>
@@ -569,19 +535,19 @@ export default function Analytics() {
                 />
                 <Tooltip
                   content={<CustomTooltip />}
-                  cursor={{ fill: "rgb(var(--brand-500) / 0.05)" }}
+                  cursor={{ fill: "rgb(var(--fg-default) / 0.04)" }}
                 />
                 <Bar
                   dataKey="total"
                   name="Assigned"
-                  fill="gray"
+                  fill={inkMuted}
                   radius={[4, 4, 0, 0]}
                   animationDuration={reducedMotion ? 0 : 600}
                 />
                 <Bar
                   dataKey="completed"
                   name="Completed"
-                  fill="rgb(var(--success))"
+                  fill={ink}
                   radius={[4, 4, 0, 0]}
                   animationDuration={reducedMotion ? 0 : 600}
                 />
@@ -594,11 +560,13 @@ export default function Analytics() {
       {/* Subject performance */}
       <Card delay={0.15}>
         <div className="p-5 border-b border-border-default">
-          <h3 className="font-titles text-bg-surface">Subject Performance</h3>
+          <h3 className="font-display text-base font-medium text-fg">
+            Subject performance
+          </h3>
         </div>
         <div className="p-5">
           {subjectPerformance.length === 0 ? (
-            <p className="text-sm text-bg-surface text-center py-8">
+            <p className="text-sm text-fg-muted text-center py-8">
               No performance data yet.
             </p>
           ) : (
@@ -608,8 +576,8 @@ export default function Analytics() {
                   key={s.name}
                   initial={reducedMotion ? false : { opacity: 0, y: 8 }}
                   animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: i * 0.05 }}
-                  className="p-4 rounded-xl border border-bg-surface"
+                  transition={{ delay: reducedMotion ? 0 : i * 0.05 }}
+                  className="p-4 rounded-[10px] border border-border-default"
                 >
                   <div className="flex items-center justify-between mb-3">
                     <div className="flex items-center gap-2">
@@ -617,12 +585,16 @@ export default function Analytics() {
                         className="w-3 h-3 rounded-full"
                         style={{ backgroundColor: s.color }}
                       />
-                      <span className="text-sm font-medium">{s.name}</span>
+                      <span className="text-sm font-medium text-fg">
+                        {s.name}
+                      </span>
                     </div>
-                    <span className="text-sm font-bold">{s.performance}%</span>
+                    <span className="text-sm font-medium text-fg tabular-nums">
+                      {s.performance}%
+                    </span>
                   </div>
-                  <Progress value={s.performance} size="sm" color="" />
-                  <div className="flex justify-between mt-2 text-xs text-bg-surface">
+                  <Progress value={s.performance} size="sm" />
+                  <div className="flex justify-between mt-2 text-xs text-fg-muted">
                     <span>Confidence: {s.confidence}%</span>
                     <span>
                       {s.performance >= 80
@@ -643,25 +615,25 @@ export default function Analytics() {
       <Card delay={0.2}>
         <div className="p-5 border-b border-border-default flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <div>
-            <h3 className="font-titles text-bg-surface">
-              Productivity Pattern
+            <h3 className="font-display text-base font-medium text-fg">
+              Productivity pattern
             </h3>
-            <p className="text-xs text-bg-surface mt-0.5">
+            <p className="text-xs text-fg-muted mt-0.5">
               Productivity score (0–100) = completed ÷ added across homework,
               to-dos, revisions &amp; goals
             </p>
           </div>
-          <div className="inline-flex p-1 border border-bg-surface rounded-xl gap-1 self-start dark:border-border-default">
-            {(["daily", "weekly", "monthly"] as Range[]).map((r) => (
-              <button
-                key={r}
-                onClick={() => setProdRange(r)}
-                className={`px-3 py-1.5 text-sm font-medium rounded-lg capitalize transition-colors ${prodRange === r ? "bg-brand-500 text-white shadow-soft" : "text-bg-surface dark:text-fg-subtle hover:text-green-600 dark:hover:text-brand-400"}`}
-              >
-                {r}
-              </button>
-            ))}
-          </div>
+          <Segmented
+            ariaLabel="Productivity range"
+            className="self-start"
+            value={prodRange}
+            onChange={(v) => setProdRange(v)}
+            options={[
+              { value: "daily", label: "Daily" },
+              { value: "weekly", label: "Weekly" },
+              { value: "monthly", label: "Monthly" },
+            ]}
+          />
         </div>
         <div className="p-5">
           <ResponsiveContainer width="100%" height={220}>
@@ -690,9 +662,9 @@ export default function Analytics() {
                 dataKey="score"
                 name="Productivity Score"
                 unit="/100"
-                stroke="rgb(var(--accent-500))"
+                stroke={inkMuted}
                 strokeWidth={2.5}
-                dot={{ fill: "rgb(var(--accent-500))", r: 4 }}
+                dot={{ fill: inkMuted, r: 4 }}
                 animationDuration={reducedMotion ? 0 : 600}
               />
             </LineChart>

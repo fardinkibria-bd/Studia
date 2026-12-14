@@ -4,6 +4,7 @@ import { NAV_ITEMS } from "@/lib/nav";
 import { useTheme } from "@/store/ThemeContext";
 import { useStore } from "@/store/StoreContext";
 import { activeStreak } from "@/lib/utils";
+import { cn } from "@/lib/utils";
 
 interface SidebarProps {
   current: string;
@@ -12,6 +13,11 @@ interface SidebarProps {
   onToggleCollapse: () => void;
 }
 
+/**
+ * Quiet editorial rail: same page tone as the canvas, one hairline divider,
+ * serif wordmark, and neutral ink navigation. The active item is a soft tone
+ * pill with a shared-layout slide; labels use the interface sans.
+ */
 export function Sidebar({
   current,
   onNavigate,
@@ -23,25 +29,32 @@ export function Sidebar({
 
   return (
     <aside
-      className={`hidden lg:flex flex-col fixed left-0 top-0 bottom-0 z-30 sidebar-surface border-r sidebar-divider transition-all duration-300 overflow-hidden ${
-        collapsed ? "w-[72px]" : "w-64"
-      }`}
+      className={cn(
+        "hidden lg:flex flex-col fixed left-0 top-0 bottom-0 z-30 sidebar-surface border-r sidebar-divider transition-[width] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] overflow-hidden",
+        collapsed ? "w-[72px]" : "w-64",
+      )}
     >
-      <div className="h-16 flex items-center justify-between px-4 dark:border-b dark:border-border-default">
+      <div className="h-16 flex items-center justify-between px-4 border-b border-border-default/60">
         <button
           onClick={collapsed ? onToggleCollapse : undefined}
-          className={`flex items-center gap-2.5 overflow-hidden ${collapsed ? "cursor-pointer hover:opacity-80 transition-opacity" : "cursor-default"}`}
+          className={cn(
+            "flex items-center gap-2.5 overflow-hidden text-left",
+            collapsed
+              ? "cursor-pointer hover:opacity-75 transition-opacity"
+              : "cursor-default",
+          )}
+          aria-label={collapsed ? "Expand sidebar" : undefined}
         >
           <img
             src={`${import.meta.env.BASE_URL}logo.jpg`}
-            alt="Studia"
-            className="w-9 h-9 rounded-xl object-cover shrink-0 shadow-glow"
+            alt=""
+            className="w-9 h-9 rounded-[10px] object-cover shrink-0 border border-border-default"
           />
           {!collapsed && (
             <motion.span
               initial={reducedMotion ? false : { opacity: 0 }}
               animate={{ opacity: 1 }}
-              className="font-brand font-bold text-3xl text-info dark:text-fg whitespace-nowrap"
+              className="font-brand text-2xl text-fg whitespace-nowrap"
             >
               Studia
             </motion.span>
@@ -50,54 +63,67 @@ export function Sidebar({
         {!collapsed && (
           <button
             onClick={onToggleCollapse}
-            className="text-bg-surface hover:text-green-300 transition-colors shrink-0"
+            aria-label="Collapse sidebar"
+            className="w-8 h-8 rounded-[10px] text-fg-muted hover:text-fg hover:bg-bg-muted transition-colors shrink-0 flex items-center justify-center"
           >
             <ChevronLeft className="w-4 h-4" />
           </button>
         )}
       </div>
 
-      <nav className="font-titles text-xs flex-1 px-3 py-4 space-y-1 overflow-y-auto scrollbar-hide">
+      <nav
+        className="flex-1 px-3 py-4 space-y-0.5 overflow-y-auto scrollbar-hide"
+        aria-label="Main navigation"
+      >
         {NAV_ITEMS.map((item) => {
           const active = current === item.id;
-          const button = (
+          return (
             <button
               key={item.id}
               onClick={() => onNavigate(item.id)}
-              className={`relative w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-colors ${
+              aria-current={active ? "page" : undefined}
+              className={cn(
+                "group relative w-full flex items-center gap-3 px-3 py-2.5 rounded-[10px] text-sm font-title font-medium transition-colors duration-150",
                 active
-                  ? "text-brand-500 border border-bg-surface dark:text-fg dark:bg-bg-muted/20 sidebar-paper-active"
-                  : "text-bg-surface dark:text-fg-subtle hover:text-brand-500 hover:border hover:border-bg-surface"
-              }`}
+                  ? "text-fg"
+                  : "text-fg-muted hover:text-fg hover:bg-bg-muted/60",
+              )}
             >
               {active && (
-                <motion.div
+                <motion.span
                   layoutId="sidebar-active"
-                  className="absolute inset-0 dark:bg-brand-500/10 rounded-xl"
+                  className="absolute inset-0 rounded-[10px] bg-bg-surface border border-border-default"
                   transition={{ type: "spring", stiffness: 400, damping: 35 }}
+                  aria-hidden
                 />
               )}
               <item.icon
-                className={`w-5 h-5 shrink-0 relative ${active ? "text-purple-500/80 dark:text-brand-500" : "text-green-700 dark:text-brand-500/60"}`}
+                className={cn(
+                  "w-[18px] h-[18px] shrink-0 relative transition-colors",
+                  item.iconColor,
+                  active ? "opacity-100" : "opacity-70 group-hover:opacity-100",
+                )}
               />
               {!collapsed && (
                 <span className="relative whitespace-nowrap">{item.label}</span>
               )}
             </button>
           );
-          return button;
         })}
       </nav>
 
-      <div className="p-3">
+      <div className="p-3 border-t border-border-default/60">
         <div
-          className={`flex items-center gap-2.5 px-3 py-2.5 rounded-xl bg-green-700 dark:bg-bg-muted ${collapsed ? "justify-center" : ""}`}
+          className={cn(
+            "flex items-center gap-2.5 px-3 py-2.5 rounded-[10px] border border-border-default bg-bg-elevated",
+            collapsed ? "justify-center" : "",
+          )}
         >
-          <Flame className="w-5 h-5 text-warning shrink-0" />
+          <Flame className="w-[18px] h-[18px] text-warning shrink-0" />
           {!collapsed && (
-            <div className="overflow-hidden">
-              <p className="text-xs font-greeting text-fg-subtle">Current streak</p>
-              <p className="text-sm font-semibold text-fg">
+            <div className="overflow-hidden min-w-0">
+              <p className="text-xs text-fg-muted truncate">Current streak</p>
+              <p className="text-sm font-medium text-fg tabular-nums">
                 {activeStreak(data.streak)} days
               </p>
             </div>

@@ -17,6 +17,7 @@ import { Modal } from "@/components/ui/Modal";
 import { Input, Select } from "@/components/ui/Input";
 import { EmptyState } from "@/components/ui/Feedback";
 import { SubjectPill } from "@/components/ui/Subject";
+import { PageHeader, CardHeaderRow } from "@/components/ui/Card";
 import { Checkbox } from "@/components/animate-ui/components/radix/checkbox";
 import { PlayfulStrike } from "@/components/animate-ui/components/community/playful-todolist";
 import {
@@ -155,19 +156,15 @@ export default function Schedule() {
 
   return (
     <div className="p-4 lg:p-6 space-y-6 max-w-7xl mx-auto">
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-        <div>
-          <h2 className="text-2xl lg:text-3xl font-title font-bold tracking-tight">
-            Schedule
-          </h2>
-          <p className="text-bg-surface text-sm mt-1">
-            Plan your day, one block at a time.
-          </p>
-        </div>
-        <Button onClick={openAdd}>
-          <Plus className="w-4 h-4" /> Add Activity
-        </Button>
-      </div>
+      <PageHeader
+        title="Schedule"
+        description="Plan your day, one block at a time."
+        actions={
+          <Button onClick={openAdd}>
+            <Plus className="w-4 h-4" /> Add activity
+          </Button>
+        }
+      />
 
       {/* Day selector - sticky on mobile */}
       <div className="sticky top-0 z-10 -mx-4 px-4 lg:mx-0 lg:px-0 lg:static pb-2 lg:pb-0 bg-bg-base dark:bg-bg-base/95 backdrop-blur-sm lg:backdrop-blur-none">
@@ -180,21 +177,23 @@ export default function Schedule() {
               <button
                 key={i}
                 onClick={() => setSelectedDay(i)}
-                className={`shrink-0 px-4 py-2.5 rounded-xl text-sm font-medium transition-all min-w-[80px] ${
+                aria-pressed={active}
+                className={`shrink-0 px-4 py-2.5 rounded-[10px] text-sm font-medium transition-colors min-w-[80px] border ${
                   active
-                    ? "bg-brand-500 text-white shadow-soft"
-                    : "border border-bg-surface bg-transparent dark:bg-bg-surface text-brand-500 hover:border-border-strong dark:border-border-default dark:text-fg-subtle"
+                    ? "bg-ink text-bg-elevated border-ink"
+                    : "border-border-default bg-bg-elevated text-fg hover:border-border-strong"
                 }`}
               >
-                <span className="block dark:text-fg">{day}</span>
+                <span className="block">{day}</span>
                 <span
-                  className={`text-xs ${active ? "text-white/80" : "text-warning dark:text-fg-subtle"}`}
+                  className={`text-xs ${active ? "opacity-70" : "text-fg-subtle"}`}
                 >
                   {count} {count === 1 ? "item" : "items"}
                 </span>
                 {isToday && (
                   <span
-                    className={`block w-1.5 h-1.5 rounded-full mx-auto mt-1 ${active ? "bg-white" : "bg-brand-500"}`}
+                    className={`block w-1.5 h-1.5 rounded-full mx-auto mt-1 ${active ? "bg-bg-elevated" : "bg-fg"}`}
+                    aria-label="Today"
                   />
                 )}
               </button>
@@ -204,9 +203,7 @@ export default function Schedule() {
       </div>
 
       <Card>
-        <div className="p-5 border-b border-border-default">
-          <h3 className="font-titles">{DAYS_FULL[selectedDay]}</h3>
-        </div>
+        <CardHeaderRow title={DAYS_FULL[selectedDay]} />
         <div className="p-5">
           {dayRoutine.length === 0 ? (
             <EmptyState
@@ -214,8 +211,8 @@ export default function Schedule() {
               title="Your schedule is clear"
               description={`No activities planned for ${DAYS_FULL[selectedDay]}. Add your first one to get started.`}
               action={
-                <Button onClick={openAdd}>
-                  <Plus className="w-4 h-4" /> Add Activity
+                <Button variant="secondary" size="sm" onClick={openAdd}>
+                  <Plus className="w-4 h-4" /> Add activity
                 </Button>
               }
             />
@@ -236,19 +233,20 @@ export default function Schedule() {
                       setDragId(null);
                       setDragOverId(null);
                     }}
-                    className={`group flex items-stretch gap-3 rounded-xl border transition-all border-bg-surface hover:border-green-500 ${isDragging ? "opacity-40" : ""} ${isDragOver ? "ring-2 ring-brand-500" : ""}`}
+                    className={`group flex items-stretch gap-3 rounded-[10px] bg-bg-base border transition-all border-border-default hover:border-border-strong ${isDragging ? "opacity-40" : ""} ${isDragOver ? "ring-2 ring-fg/40" : ""}`}
                   >
                     <div className="hidden sm:flex items-center px-2 cursor-grab active:cursor-grabbing hover:text-fg-muted">
                       <GripVertical className="w-4 h-4" />
                     </div>
 
                     <div
-                      className="w-1.5 rounded-l-xl shrink-0"
+                      className="w-1.5 shrink-0"
                       style={{
                         backgroundColor: item.isBreak
-                          ? "rgb(var(--fg-subtle))"
-                          : (subject?.color ?? "rgb(var(--brand-500))"),
+                          ? "rgb(var(--border-strong))"
+                          : (subject?.color ?? "rgb(var(--fg-default))"),
                       }}
+                      aria-hidden
                     />
 
                     <Checkbox
@@ -269,30 +267,30 @@ export default function Schedule() {
                         <div className="flex-1 min-w-0">
                           <div className="flex items-center gap-2">
                             {item.isBreak && (
-                              <Coffee className="w-4 h-4 text-purple-500 dark:text-fg-subtle shrink-0" />
+                              <Coffee className="w-4 h-4 text-fg-subtle shrink-0" />
                             )}
                             <PlayfulStrike
                               checked={item.completed}
                               htmlFor={`routine-${item.id}`}
                               className="min-w-0"
-                              textClassName={`text-sm font-medium text-brand-600/85`}
+                              textClassName="text-sm font-medium text-fg"
                             >
                               {item.title}
                             </PlayfulStrike>
                           </div>
-                          <div className="flex items-center gap-2 mt-1 flex-wrap">
-                            <span className="text-xs text-bg-surface">
+                          <div className="flex items-center gap-2 mt-1 flex-wrap text-xs text-fg-muted">
+                            <span>
                               {formatTime(item.startTime)} —{" "}
                               {formatTime(item.endTime)}
                             </span>
-                            <span className="text-xs text-bg-surface">|</span>
-                            <span className="text-xs text-bg-surface">
+                            <span aria-hidden>·</span>
+                            <span>
                               {durationLabel(item.startTime, item.endTime)}
                             </span>
                             {!item.isBreak && (
                               <SubjectPill
                                 subject={subject}
-                                className="text-xs text-purple-500"
+                                className="text-xs"
                               />
                             )}
                           </div>
@@ -302,7 +300,7 @@ export default function Schedule() {
                             type="button"
                             aria-label={`Edit ${item.title}`}
                             onClick={() => openEdit(item)}
-                            className="p-1.5 rounded-lg hover:bg-brand-500/85 text-brand-500/85 hover:text-fg"
+                            className="p-1.5 rounded-[7px] text-brand-500 hover:text-fg hover:bg-brand-500/85 transition-colors"
                           >
                             <Pencil className="w-3.5 h-3.5" />
                           </button>
@@ -310,7 +308,7 @@ export default function Schedule() {
                             type="button"
                             aria-label={`Delete ${item.title}`}
                             onClick={() => deleteRoutine(item.id)}
-                            className="p-1.5 rounded-lg hover:bg-danger/10 text-warning hover:text-danger"
+                            className="p-1.5 rounded-[7px] text-warning hover:text-danger hover:bg-danger/10 transition-colors"
                           >
                             <Trash2 className="w-3.5 h-3.5" />
                           </button>
@@ -437,7 +435,7 @@ function RoutineModal({
             }
             className="w-4 h-4 rounded accent-brand-500"
           />
-          <span className="text-sm text-bg-surface">This is a break</span>
+          <span className="text-sm text-fg">This is a break</span>
         </label>
         <label className="flex items-center gap-2.5 cursor-pointer">
           <input
@@ -446,7 +444,7 @@ function RoutineModal({
             onChange={(e) => setForm({ ...form, isStatic: e.target.checked })}
             className="w-4 h-4 rounded accent-brand-500"
           />
-          <span className="text-sm text-bg-surface">
+          <span className="text-sm text-fg">
             Static (recurring daily routine)
           </span>
         </label>

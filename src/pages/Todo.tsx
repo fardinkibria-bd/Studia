@@ -1,6 +1,15 @@
 import { useState, useMemo } from "react";
 import { AnimatePresence } from "framer-motion";
-import { Plus, Search, Trash2, Pencil, ListTodo } from "lucide-react";
+import {
+  Plus,
+  Search,
+  Trash2,
+  Pencil,
+  ListTodo,
+  CheckCircle2,
+  CircleDashed,
+  Percent,
+} from "lucide-react";
 import { useStore, uid } from "@/store/StoreContext";
 import { useToast } from "@/store/ToastContext";
 import { Card } from "@/components/ui/Card";
@@ -9,6 +18,9 @@ import { Modal } from "@/components/ui/Modal";
 import { Input, Select, Textarea } from "@/components/ui/Input";
 import { Badge } from "@/components/ui/Badge";
 import { EmptyState } from "@/components/ui/Feedback";
+import { PageHeader } from "@/components/ui/Card";
+import { Segmented } from "@/components/ui/Segmented";
+import { StatCard, type StatTone } from "@/components/ui/StatCard";
 import {
   PlayfulTodolist,
   type PlayfulTodolistItem,
@@ -105,19 +117,15 @@ export default function Todo() {
 
   return (
     <div className="p-4 lg:p-6 space-y-6 max-w-7xl mx-auto">
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-        <div>
-          <h2 className="text-2xl lg:text-3xl font-title font-bold tracking-tight">
-            To-Do List
-          </h2>
-          <p className="text-bg-surface text-sm mt-1">
-            Keep track of your daily tasks and get things done.
-          </p>
-        </div>
-        <Button onClick={openAdd}>
-          <Plus className="w-4 h-4" /> Add Task
-        </Button>
-      </div>
+      <PageHeader
+        title="To-do list"
+        description="Keep track of your daily tasks and get things done."
+        actions={
+          <Button onClick={openAdd}>
+            <Plus className="w-4 h-4" /> Add task
+          </Button>
+        }
+      />
 
       {/* Two-column layout: Main content LEFT, Summary rail RIGHT */}
       <div className="flex flex-col md:flex-row items-start gap-4 lg:gap-6">
@@ -129,13 +137,13 @@ export default function Todo() {
               <div className="p-4 flex flex-col gap-3">
                 <div className="flex flex-col sm:flex-row gap-3">
                   <div className="flex-1 relative">
-                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-info" />
+                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-fg-subtle pointer-events-none" />
                     <input
                       type="text"
                       value={search}
                       onChange={(e) => setSearch(e.target.value)}
-                      placeholder="Search tasks..."
-                      className="w-full h-11 pl-10 pr-3 rounded-xl border border-bg-surface text-sm text-info placeholder:text-info focus:outline-none focus:ring-2 focus:ring-green-500"
+                      placeholder="Search tasks"
+                      className="w-full h-11 pl-10 pr-3 rounded-[10px] border border-border-default bg-bg-elevated text-sm text-fg placeholder:text-fg-subtle hover:border-border-strong focus:border-fg focus-visible:outline-none transition-colors"
                     />
                   </div>
                   <Select
@@ -150,28 +158,29 @@ export default function Todo() {
                     <option value="title">Sort: Title</option>
                   </Select>
                 </div>
-                <div className="flex flex-wrap gap-2">
-                  {["all", "pending", "completed"].map((s) => (
-                    <button
-                      key={s}
-                      onClick={() => setStatusFilter(s)}
-                      className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${statusFilter === s ? "bg-brand-500 text-white" : "bg-bg-surface text-fg-muted hover:text-fg"}`}
-                    >
-                      {s === "all"
-                        ? "All"
-                        : s.charAt(0).toUpperCase() + s.slice(1)}{" "}
-                      (
-                      {s === "all"
-                        ? counts.all
-                        : counts[s as keyof typeof counts]}
-                      )
-                    </button>
-                  ))}
-                  <div className="w-px h-6 bg-border-default self-center" />
+                <div className="flex flex-wrap items-center gap-2">
+                  <Segmented
+                    ariaLabel="Task status filter"
+                    value={statusFilter}
+                    onChange={(v) => setStatusFilter(v)}
+                    options={(["all", "pending", "completed"] as const).map(
+                      (s) => ({
+                        value: s,
+                        label:
+                          s === "all"
+                            ? "All"
+                            : s.charAt(0).toUpperCase() + s.slice(1),
+                      }),
+                    )}
+                  />
+                  <div
+                    className="w-px h-6 bg-border-default self-center"
+                    aria-hidden
+                  />
                   <Select
                     value={priorityFilter}
                     onChange={(e) => setPriorityFilter(e.target.value)}
-                    className="h-8 w-auto text-xs py-0"
+                    className="h-8 w-auto text-xs py-1 pb-1"
                   >
                     <option value="all">All priorities</option>
                     <option value="high">High</option>
@@ -202,7 +211,7 @@ export default function Todo() {
                   action={
                     data.todos.length === 0 ? (
                       <Button onClick={openAdd}>
-                        <Plus className="w-4 h-4" /> Add Task
+                        <Plus className="w-4 h-4" /> Add task
                       </Button>
                     ) : undefined
                   }
@@ -218,7 +227,7 @@ export default function Todo() {
                       checked: t.completed,
                       variant: "success",
                       description: t.description ? (
-                        <p className="text-xs text-bg-surface line-clamp-2">
+                        <p className="text-xs text-fg-muted line-clamp-2">
                           {t.description}
                         </p>
                       ) : undefined,
@@ -253,13 +262,15 @@ export default function Todo() {
                               setEditing({ ...t });
                               setModalOpen(true);
                             }}
-                            className="p-1.5 rounded-lg hover:bg-brand-500/85 text-brand-500/85 hover:text-fg"
+                            aria-label={`Edit ${t.title}`}
+                            className="p-1.5 rounded-[7px] text-brand-500 hover:text-fg hover:bg-brand-500/85 transition-colors"
                           >
                             <Pencil className="w-3.5 h-3.5" />
                           </button>
                           <button
                             onClick={() => deleteTodo(t.id)}
-                            className="p-1.5 rounded-lg hover:bg-danger/10 text-warning hover:text-danger"
+                            aria-label={`Delete ${t.title}`}
+                            className="p-1.5 rounded-[7px] text-warning hover:text-danger hover:bg-danger/10 transition-colors"
                           >
                             <Trash2 className="w-3.5 h-3.5" />
                           </button>
@@ -277,31 +288,38 @@ export default function Todo() {
         {/* Summary Cards Rail */}
         <div className="w-full md:w-56 lg:w-64 xl:w-72 shrink-0 flex flex-col gap-3">
           {[
-            { label: "Total", value: counts.all, color: "text-warning" },
+            {
+              label: "Total",
+              value: counts.all,
+              icon: ListTodo,
+              tone: "warning",
+            },
             {
               label: "Pending",
               value: counts.pending,
-              color: "text-purple-600",
+              icon: CircleDashed,
+              tone: "brand",
             },
             {
               label: "Completed",
               value: counts.completed,
-              color: "text-green-600",
+              icon: CheckCircle2,
+              tone: "success",
             },
             {
               label: "Completion",
               value: `${completionRate}%`,
-              color: "text-brand-500",
+              icon: Percent,
+              tone: "brand",
             },
           ].map((s) => (
-            <Card key={s.label}>
-              <div className="p-4">
-                <p className="text-xs text-bg-surface">{s.label}</p>
-                <p className={`text-2xl font-bold mt-1 ${s.color}`}>
-                  {s.value}
-                </p>
-              </div>
-            </Card>
+            <StatCard
+              key={s.label}
+              label={s.label}
+              value={s.value}
+              icon={s.icon}
+              tone={s.tone as StatTone}
+            />
           ))}
         </div>
       </div>

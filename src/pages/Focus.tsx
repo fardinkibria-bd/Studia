@@ -21,7 +21,8 @@ import {
   type ToolMode,
   type CycleState,
 } from "@/store/FocusTimerContext";
-import { Card } from "@/components/ui/Card";
+import { Card, PageHeader } from "@/components/ui/Card";
+import { Segmented } from "@/components/ui/Segmented";
 import { Button } from "@/components/ui/Button";
 import { Select, Input } from "@/components/ui/Input";
 import { Modal } from "@/components/ui/Modal";
@@ -103,50 +104,46 @@ export default function Focus() {
 
   return (
     <div className="p-4 lg:p-6 max-w-5xl mx-auto">
-      <div className="mb-6">
-        <h2 className="text-2xl lg:text-3xl font-title font-bold tracking-tight">
-          Focus Mode
-        </h2>
-        <p className="text-bg-surface text-sm mt-1">
-          Deep work, distraction-free.
-        </p>
-      </div>
+      <PageHeader
+        title="Focus mode"
+        description="Deep work, distraction-free."
+        className="mb-6"
+      />
 
       {/* Tool tabs - sticky */}
-      <div className="sticky top-0 z-10 -mx-4 px-4 lg:mx-0 lg:px-0 lg:static pb-2 lg:pb-0 bg-bg-base dark:bg-bg-base/95 backdrop-blur-sm lg:backdrop-blur-none">
-        <div className="inline-flex p-1 border-2 border-bg-surface rounded-xl gap-1 mb-6">
-          {(
-            [
-              {
-                id: "pomodoro",
-                label: "Pomodoro",
-                icon: <Brain className="w-4 h-4" />,
-              },
-              {
-                id: "timer",
-                label: "Timer",
-                icon: <Hourglass className="w-4 h-4" />,
-              },
-              {
-                id: "stopwatch",
-                label: "Stopwatch",
-                icon: <StopCircle className="w-4 h-4" />,
-              },
-            ] as { id: ToolMode; label: string; icon: React.ReactNode }[]
-          ).map((t) => (
-            <button
-              key={t.id}
-              onClick={() => setTool(t.id)}
-              className={`px-4 py-1.5 text-sm font-medium rounded-lg flex items-center gap-1.5 transition-colors ${
-                tool === t.id
-                  ? "bg-brand-500 text-white shadow-soft"
-                  : "text-bg-surface dark:text-fg-subtle hover:text-green-500/85 dark:hover:text-brand-400"
-              }`}
-            >
-              {t.icon} {t.label}
-            </button>
-          ))}
-        </div>
+      <div className="sticky top-0 z-10 -mx-4 px-4 lg:mx-0 lg:px-0 lg:static pb-2 lg:pb-0 bg-bg-base/95 backdrop-blur-sm lg:backdrop-blur-none">
+        <Segmented
+          ariaLabel="Focus tool"
+          className="mb-6"
+          value={tool}
+          onChange={(v) => setTool(v as ToolMode)}
+          options={[
+            {
+              value: "pomodoro",
+              label: (
+                <span className="flex items-center gap-1.5">
+                  <Brain className="w-4 h-4" /> Pomodoro
+                </span>
+              ),
+            },
+            {
+              value: "timer",
+              label: (
+                <span className="flex items-center gap-1.5">
+                  <Hourglass className="w-4 h-4" /> Timer
+                </span>
+              ),
+            },
+            {
+              value: "stopwatch",
+              label: (
+                <span className="flex items-center gap-1.5">
+                  <StopCircle className="w-4 h-4" /> Stopwatch
+                </span>
+              ),
+            },
+          ]}
+        />
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 lg:gap-6">
@@ -160,45 +157,40 @@ export default function Focus() {
               }`}
             >
               {/* Mode switch - sticky within timer card */}
-              <div className="sticky top-0 z-5 backdrop-blur-sm -mx-6 lg:-mx-8 px-6 lg:px-8 py-2">
-                <div className="inline-flex p-1 border-2 border-bg-surface rounded-xl gap-1">
-                  <button
-                    onClick={() => switchPomodoroMode("focus")}
-                    className={`px-4 py-1.5 text-sm font-medium rounded-lg flex items-center gap-1.5 transition-colors ${
-                      mode === "focus"
-                        ? "bg-brand-500 text-white shadow-soft"
-                        : "text-bg-surface dark:text-fg-subtle hover:text-green-500/85 dark:hover:text-brand-400"
-                    }`}
-                  >
-                    <Brain className="w-4 h-4" /> Focus
-                  </button>
-                  <button
-                    onClick={() => switchPomodoroMode("break")}
-                    className={`px-4 py-1.5 text-sm font-medium rounded-lg flex items-center gap-1.5 transition-colors ${
-                      mode === "break"
-                        ? "bg-brand-500 text-white shadow-soft"
-                        : "text-bg-surface dark:text-fg-subtle hover:text-green-500/85 dark:hover:text-brand-400"
-                    }`}
-                  >
-                    <Coffee className="w-4 h-4" /> Break
-                  </button>
-                </div>
+              <div className="sticky top-0 z-5 bg-bg-surface/95 dark:bg-bg-surface/95 backdrop-blur-sm -mx-6 lg:-mx-8 px-6 lg:px-8 py-2">
+                <Segmented
+                  ariaLabel="Pomodoro mode"
+                  value={mode}
+                  onChange={(v) => switchPomodoroMode(v)}
+                  options={[
+                    {
+                      value: "focus",
+                      label: (
+                        <span className="flex items-center gap-1.5">
+                          <Brain className="w-4 h-4" /> Focus
+                        </span>
+                      ),
+                    },
+                    {
+                      value: "break",
+                      label: (
+                        <span className="flex items-center gap-1.5">
+                          <Coffee className="w-4 h-4" /> Break
+                        </span>
+                      ),
+                    },
+                  ]}
+                />
               </div>
 
               {/* Cycle progress / completion indicator */}
               {cycleActive && (
-                <div className="mb-4 inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-brand-500/10 border border-brand-500/20 text-sm">
+                <div className="mb-4 inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-bg-muted border border-border-default text-sm">
                   <Repeat className="w-4 h-4 text-brand-500" />
-                  <span className="font-medium text-black">
+                  <span className="font-medium text-fg tabular-nums">
                     Cycle {cycle.current} of {cycle.count}
                   </span>
-                  <span
-                    className={`px-1.5 py-0.5 rounded-md text-xs font-semibold ${
-                      mode === "focus"
-                        ? "bg-brand-500 text-white"
-                        : "bg-accent-500 text-white"
-                    }`}
-                  >
+                  <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-ink text-bg-elevated">
                     {mode === "focus" ? "Focus" : "Break"}
                   </span>
                 </div>
@@ -206,7 +198,7 @@ export default function Focus() {
               {!cycleActive && cycleComplete && (
                 <div className="mb-4 inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-success/10 border border-success/20 text-sm">
                   <CheckCircle2 className="w-4 h-4 text-success" />
-                  <span className="font-medium">Cycle complete!</span>
+                  <span className="font-medium text-fg">Cycle complete</span>
                 </div>
               )}
 
@@ -215,13 +207,7 @@ export default function Focus() {
                 {!reducedMotion && pomodoroRunning && (
                   <div
                     className="absolute inset-0 rounded-full animate-pulse-ring"
-                    style={{
-                      boxShadow: `0 0 40px ${
-                        mode === "focus"
-                          ? "rgb(var(--brand-500))"
-                          : "rgb(var(--accent-500))"
-                      }40`,
-                    }}
+                    aria-hidden
                   />
                 )}
                 <CircularProgress
@@ -230,8 +216,8 @@ export default function Focus() {
                   strokeWidth={6}
                   color={
                     mode === "focus"
-                      ? "rgb(var(--brand-500))"
-                      : "rgb(var(--accent-500))"
+                      ? "rgb(var(--fg-default))"
+                      : "rgb(var(--fg-subtle))"
                   }
                   label={pomodoroTimeStr}
                 />
@@ -244,7 +230,6 @@ export default function Focus() {
                   size="icon"
                   onClick={resetPomodoro}
                   aria-label="Reset"
-                  className="border-bg-surface/100 hover:bg-inherit hover:border-green-500/80"
                 >
                   <RotateCcw className="w-5 h-5 text-brand-500/85" />
                 </Button>
@@ -264,7 +249,6 @@ export default function Focus() {
                   size="icon"
                   onClick={skipPomodoro}
                   aria-label="Skip"
-                  className="border-bg-surface/100 hover:bg-inherit hover:border-green-500/80"
                 >
                   <SkipForward className="w-5 h-5 text-brand-500/85" />
                 </Button>
@@ -302,7 +286,7 @@ export default function Focus() {
                     onClick={openCycleModal}
                     aria-label="Configure cycle"
                     title="Configure Pomodoro cycle"
-                    className="h-10 px-3 rounded-xl text-bg-surface/80 border-bg-surface/100"
+                    className="h-10 px-3"
                   >
                     <Repeat className="w-4 h-4 " />
                     {cycleActive ? `Cycle ${cycle.count}` : "Cycle"}
@@ -313,23 +297,23 @@ export default function Focus() {
               {/* Session info */}
               <div className="mt-8 w-full max-w-sm space-y-3">
                 <div className="flex items-center justify-between text-sm">
-                  <span className="text-bg-surface">Rounds completed</span>
-                  <span className="font-semibold text-info">
+                  <span className="text-fg-muted">Rounds completed</span>
+                  <span className="font-medium text-fg tabular-nums">
                     {completedRounds}
                   </span>
                 </div>
                 <div className="flex items-center justify-between text-sm">
-                  <span className="text-bg-surface">Today's focus time</span>
-                  <span className="font-semibold text-info">
+                  <span className="text-fg-muted">Today's focus time</span>
+                  <span className="font-medium text-fg tabular-nums">
                     {Math.floor(todayMinutes / 60)}h {todayMinutes % 60}m
                   </span>
                 </div>
                 {subjectId && (
                   <div className="flex items-center justify-between text-sm">
-                    <span className="text-bg-surface">Current subject</span>
+                    <span className="text-fg-muted">Current subject</span>
                     <SubjectPill
                       subject={getSubjectById(data.subjects, subjectId)}
-                      className="text-purple-500 text-sm font-medium"
+                      className="text-sm font-medium"
                     />
                   </div>
                 )}
@@ -365,7 +349,9 @@ export default function Focus() {
         <Card className="lg:col-span-3">
           <div className="p-5 border-b border-border-default flex items-center gap-2">
             <History className="w-4 h-4 text-brand-500" />
-            <h3 className="font-semibold text-bg-surface">Recent Sessions</h3>
+            <h3 className="font-display text-base font-medium text-fg">
+              Recent sessions
+            </h3>
           </div>
           <div className="p-5">
             {recentSessions.length === 0 ? (
@@ -383,17 +369,17 @@ export default function Focus() {
                       key={s.id}
                       initial={reducedMotion ? false : { opacity: 0, y: 6 }}
                       animate={{ opacity: 1, y: 0 }}
-                      transition={{ delay: i * 0.03 }}
-                      className="flex items-center gap-3 p-2.5 rounded-xl border border-bg-surface"
+                      transition={{ delay: reducedMotion ? 0 : i * 0.03 }}
+                      className="flex items-center gap-3 p-2.5 rounded-[10px] border border-border-default"
                     >
-                      <div className="w-8 h-8 rounded-lg bg-brand-500/10 flex items-center justify-center shrink-0">
+                      <div className="w-8 h-8 rounded-[8px] border border-border-default flex items-center justify-center shrink-0">
                         <Timer className="w-4 h-4 text-brand-500" />
                       </div>
                       <div className="flex-1 min-w-0">
-                        <p className="text-sm text-purple-500 font-medium truncate">
-                          {subject?.name ?? "Study Session"}
+                        <p className="text-sm text-fg font-medium truncate">
+                          {subject?.name ?? "Study session"}
                         </p>
-                        <p className="text-xs text-bg-surface">
+                        <p className="text-xs text-fg-muted">
                           {formatDate(s.date)} ·{" "}
                           {daysUntil(s.date) === 0
                             ? "Today"
@@ -402,7 +388,7 @@ export default function Focus() {
                               : `${Math.abs(daysUntil(s.date))}d ago`}
                         </p>
                       </div>
-                      <span className="text-sm font-semibold text-info shrink-0">
+                      <span className="text-sm font-medium text-fg shrink-0 tabular-nums">
                         {s.duration}m
                       </span>
                     </motion.div>
@@ -466,11 +452,11 @@ function CycleModal({
             onChange={(e) =>
               onDraftChange({ ...draft, enabled: e.target.checked })
             }
-            className="w-4 h-4 rounded accent-brand-500"
+            className="w-4 h-4 rounded accent-ink"
           />
-          <span className="text-sm text-bg-surface">Enable cycle</span>
+          <span className="text-sm text-fg">Enable cycle</span>
         </label>
-        <p className="text-xs text-bg-surface -mt-2">
+        <p className="text-xs text-fg-muted -mt-2">
           Set the number of focus sessions below, then toggle this on to start
           cycling.
         </p>
@@ -491,17 +477,15 @@ function CycleModal({
             />
           </div>
           {draft.count === 1 && (
-            <p className="text-xs text-bg-surface mt-1.5">
-              Focus → Break → Stop
-            </p>
+            <p className="text-xs text-fg-muted mt-1.5">Focus → Break → Stop</p>
           )}
           {draft.count === 2 && (
-            <p className="text-xs text-bg-surface mt-1.5">
+            <p className="text-xs text-fg-muted mt-1.5">
               Focus → Break → Focus → Break → Stop
             </p>
           )}
           {draft.count >= 3 && (
-            <p className="text-xs text-bg-surface mt-1.5">
+            <p className="text-xs text-fg-muted mt-1.5">
               Repeated Focus → Break until {draft.count} focus sessions are
               done, then stop.
             </p>
@@ -513,7 +497,7 @@ function CycleModal({
           )}
         </div>
 
-        <p className="text-xs text-fg bg-bg-muted/90 rounded-lg p-3">
+        <p className="text-xs text-fg-muted bg-bg-muted/80 rounded-[10px] p-3 leading-relaxed">
           The whole cycle is recorded as one study session containing the total
           completed focus time — keeping your stats, charts, and history
           consistent.
@@ -558,7 +542,7 @@ function CustomTimer() {
         onChange={(e) =>
           setter(Math.min(Math.max(0, Number(e.target.value) || 0), max))
         }
-        className="w-20 h-14 text-center text-2xl font-bold rounded-xl border border-bg-surface text-bg-surface focus:outline-none focus:ring-2 focus:ring-brand-500 disabled:opacity-50"
+        className="w-20 h-14 text-center font-display text-2xl font-medium rounded-[10px] border border-border-default bg-bg-elevated text-fg tabular-nums focus:outline-none focus:border-fg disabled:opacity-50"
       />
       <span className="text-xs text-fg-subtle">{label}</span>
     </div>
@@ -570,14 +554,14 @@ function CustomTimer() {
         {!reducedMotion && timerRunning && (
           <div
             className="absolute inset-0 rounded-full animate-pulse-ring"
-            style={{ boxShadow: "0 0 40px rgb(var(--brand-500))40" }}
+            aria-hidden
           />
         )}
         <CircularProgress
           value={timerProgress}
           size={240}
           strokeWidth={6}
-          color="rgb(var(--brand-500))"
+          color="rgb(var(--fg-default))"
           label={timerTimeStr}
         />
       </div>
@@ -585,9 +569,9 @@ function CustomTimer() {
         <>
           <div className="flex items-center gap-3 mb-8">
             {numInput(timerHours, setTimerHours, 99, "Hours")}
-            <span className="text-2xl font-bold text-black">:</span>
+            <span className="font-display text-2xl font-medium text-fg">:</span>
             {numInput(timerMinutes, setTimerMinutes, 59, "Minutes")}
-            <span className="text-2xl font-bold text-black">:</span>
+            <span className="font-display text-2xl font-medium text-fg">:</span>
             {numInput(timerSeconds, setTimerSeconds, 59, "Seconds")}
           </div>
           <Button
@@ -646,14 +630,14 @@ function CustomStopwatch() {
         {!reducedMotion && stopwatchRunning && (
           <div
             className="absolute inset-0 rounded-full animate-pulse-ring"
-            style={{ boxShadow: "0 0 40px rgb(var(--accent-500))40" }}
+            aria-hidden
           />
         )}
         <CircularProgress
           value={stopwatchRunning ? 100 : 0}
           size={240}
           strokeWidth={6}
-          color="rgb(var(--accent-500))"
+          color="rgb(var(--fg-subtle))"
           label={stopwatchTimeStr}
           labelClassName="text-2xl font-bold tabular-nums tracking-tight"
         />
@@ -699,12 +683,14 @@ function CustomStopwatch() {
             return (
               <div
                 key={idx}
-                className="flex items-center justify-between text-sm py-2 px-3 rounded-full bg-brand-400 border border-brand-500"
+                className="flex items-center justify-between text-sm py-2 px-3 rounded-full border border-border-default bg-bg-elevated"
               >
-                <span className="text-white">
+                <span className="text-fg-muted">
                   Lap {stopwatchLaps.length - idx}
                 </span>
-                <span className="font-semibold text-white">{lapTimeStr}</span>
+                <span className="font-medium text-fg tabular-nums">
+                  {lapTimeStr}
+                </span>
               </div>
             );
           })}

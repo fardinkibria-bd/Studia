@@ -8,6 +8,8 @@ import {
   Calendar,
   Clock,
   MapPin,
+  History,
+  Hourglass,
 } from "lucide-react";
 import { useStore, uid } from "@/store/StoreContext";
 import { useToast } from "@/store/ToastContext";
@@ -19,6 +21,9 @@ import { Badge } from "@/components/ui/Badge";
 import { EmptyState } from "@/components/ui/Feedback";
 import { SubjectPill } from "@/components/ui/Subject";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
+import { PageHeader } from "@/components/ui/Card";
+import { Segmented } from "@/components/ui/Segmented";
+import { StatCard, type StatTone } from "@/components/ui/StatCard";
 import {
   PlayfulTodolist,
   type PlayfulTodolistItem,
@@ -96,39 +101,32 @@ export default function Exams() {
 
   return (
     <div className="p-4 lg:p-6 space-y-6 max-w-7xl mx-auto">
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-        <div>
-          <h2 className="text-2xl lg:text-3xl font-title font-bold tracking-tight">
-            Exams
-          </h2>
-          <p className="text-bg-surface text-sm mt-1">
-            Track upcoming exams and stay prepared.
-          </p>
-        </div>
-        <Button onClick={openAdd}>
-          <Plus className="w-4 h-4" /> Add Exam
-        </Button>
-      </div>
+      <PageHeader
+        title="Exams"
+        description="Track upcoming exams and stay prepared."
+        actions={
+          <Button onClick={openAdd}>
+            <Plus className="w-4 h-4" /> Add exam
+          </Button>
+        }
+      />
 
       {/* Two-column layout: Main content LEFT, Summary rail RIGHT */}
       <div className="flex flex-col md:flex-row items-start gap-4 lg:gap-6">
         {/* Main Exams Container */}
         <div className="w-full md:flex-1 min-w-0 space-y-4 lg:space-y-6">
           {/* Filters */}
-          <div className="flex gap-2 overflow-x-auto pb-1">
-            {[
-              { id: "all", label: "All" },
-              { id: "upcoming", label: "Upcoming" },
-              { id: "past", label: "Past" },
-            ].map((f) => (
-              <button
-                key={f.id}
-                onClick={() => setFilter(f.id as "all" | "upcoming" | "past")}
-                className={`shrink-0 px-3.5 py-1.5 rounded-lg text-sm font-medium transition-colors ${filter === f.id ? "bg-brand-500 text-white" : "bg-bg-surface border border-border-default text-fg-muted hover:text-fg"}`}
-              >
-                {f.label}
-              </button>
-            ))}
+          <div className="overflow-x-auto pb-1">
+            <Segmented
+              ariaLabel="Exam filter"
+              value={filter}
+              onChange={(v) => setFilter(v as "all" | "upcoming" | "past")}
+              options={[
+                { value: "all", label: "All" },
+                { value: "upcoming", label: "Upcoming" },
+                { value: "past", label: "Past" },
+              ]}
+            />
           </div>
 
           {/* Exam list */}
@@ -141,7 +139,7 @@ export default function Exams() {
                   description="Add your first exam to track important dates and stay prepared."
                   action={
                     <Button onClick={openAdd}>
-                      <Plus className="w-4 h-4" /> Add Exam
+                      <Plus className="w-4 h-4" /> Add exam
                     </Button>
                   }
                 />
@@ -157,16 +155,16 @@ export default function Exams() {
                       checked: !!e.completed,
                       variant: "success",
                       labelClassName:
-                        isPast || e.completed ? "text-brand-600/85" : "text-brand-600/85",
+                        isPast || e.completed ? "text-fg-muted" : "text-fg",
                       description: e.notes ? (
-                        <p className="text-xs text-info line-clamp-2">
+                        <p className="text-xs text-fg-muted line-clamp-2">
                           {e.notes}
                         </p>
                       ) : undefined,
                       meta: (
                         <>
                           <div
-                            className={`flex h-12 w-12 shrink-0 flex-col items-center justify-center rounded-xl ${isPast ? "bg-blue-300 dark:bg-bg-muted" : "bg-danger/10"}`}
+                            className={`flex h-12 w-12 shrink-0 flex-col items-center justify-center rounded-xl ${isPast ? "bg-bg-muted" : "bg-danger/10"}`}
                           >
                             <span
                               className={`text-lg font-bold leading-none ${isPast ? "text-fg-subtle" : "text-danger"}`}
@@ -179,21 +177,18 @@ export default function Exams() {
                               {isPast ? "days ago" : "days"}
                             </span>
                           </div>
-                          <SubjectPill
-                            subject={subject}
-                            className="text-xs text-purple-500"
-                          />
-                          <span className="flex items-center gap-1 text-xs text-bg-surface">
+                          <SubjectPill subject={subject} className="text-xs" />
+                          <span className="flex items-center gap-1 text-xs text-fg-muted">
                             <Calendar className="w-3 h-3" />{" "}
                             {formatDateLong(e.date)}
                           </span>
                           {e.time && (
-                            <span className="flex items-center gap-1 text-xs text-info">
+                            <span className="flex items-center gap-1 text-xs text-fg-muted">
                               <Clock className="w-3 h-3" /> {e.time}
                             </span>
                           )}
                           {e.location && (
-                            <span className="flex items-center gap-1 text-xs text-green-700">
+                            <span className="flex items-center gap-1 text-xs text-fg-muted">
                               <MapPin className="w-3 h-3" /> {e.location}
                             </span>
                           )}
@@ -224,13 +219,15 @@ export default function Exams() {
                               setEditing({ ...e });
                               setModalOpen(true);
                             }}
-                            className="p-1.5 rounded-lg hover:bg-brand-500 text-brand-600/85 hover:text-fg"
+                            aria-label={`Edit ${e.title}`}
+                            className="p-1.5 rounded-[7px] text-brand-500 hover:text-fg hover:bg-brand-500/85 transition-colors"
                           >
                             <Pencil className="w-3.5 h-3.5" />
                           </button>
                           <button
                             onClick={() => setDeleteTarget(e)}
-                            className="p-1.5 rounded-lg hover:bg-danger/10 text-warning hover:text-danger"
+                            aria-label={`Delete ${e.title}`}
+                            className="p-1.5 rounded-[7px] text-warning hover:text-danger hover:bg-danger/10 transition-colors"
                           >
                             <Trash2 className="w-3.5 h-3.5" />
                           </button>
@@ -249,26 +246,32 @@ export default function Exams() {
         <div className="w-full md:w-56 lg:w-64 xl:w-72 shrink-0 flex flex-col gap-3">
           {[
             {
-              label: "Total Exams",
+              label: "Total exams",
               value: data.exams.length,
-              color: "text-warning",
+              icon: GraduationCap,
+              tone: "warning",
             },
-            { label: "Upcoming", value: upcoming, color: "text-info" },
-            { label: "Past", value: past, color: "text-success" },
             {
-              label: "Next Exam",
+              label: "Upcoming",
+              value: upcoming,
+              icon: Hourglass,
+              tone: "info",
+            },
+            { label: "Past", value: past, icon: History, tone: "success" },
+            {
+              label: "Next exam",
               value: upcoming > 0 ? "Soon" : "—",
-              color: "text-danger",
+              icon: Calendar,
+              tone: "danger",
             },
           ].map((s) => (
-            <Card key={s.label}>
-              <div className="p-4">
-                <p className="text-xs text-bg-surface">{s.label}</p>
-                <p className={`text-2xl font-bold mt-1 ${s.color}`}>
-                  {s.value}
-                </p>
-              </div>
-            </Card>
+            <StatCard
+              key={s.label}
+              label={s.label}
+              value={s.value}
+              icon={s.icon}
+              tone={s.tone as StatTone}
+            />
           ))}
         </div>
       </div>

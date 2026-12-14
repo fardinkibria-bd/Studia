@@ -1,5 +1,6 @@
-import { AlertTriangle } from 'lucide-react';
-import { Modal } from './Modal';
+import { AlertTriangle } from "lucide-react";
+import { Modal } from "./Modal";
+import { Button } from "./Button";
 
 interface ConfirmDialogProps {
   open: boolean;
@@ -16,31 +17,32 @@ export function ConfirmDialog({
   onConfirm,
   title,
   description,
-  confirmLabel = 'Confirm',
+  confirmLabel = "Confirm",
 }: ConfirmDialogProps) {
   return (
     <Modal
       open={open}
       onClose={onClose}
-      onSave={() => { onConfirm(); onClose(); }}
+      onSave={() => {
+        onConfirm();
+        onClose();
+      }}
       title={title}
       confirmOnEnter={false}
       footer={
         <>
-          <button
-            type="button"
-            onClick={onClose}
-            className="px-4 h-10 rounded-xl border-border-default text-sm font-medium"
-          >
+          <Button variant="secondary" onClick={onClose}>
             Cancel
-          </button>
-          <button
-            type="button"
-            onClick={() => { onConfirm(); onClose(); }}
-            className="px-4 h-10 rounded-xl bg-danger text-white text-sm font-medium"
+          </Button>
+          <Button
+            variant="danger"
+            onClick={() => {
+              onConfirm();
+              onClose();
+            }}
           >
             {confirmLabel}
-          </button>
+          </Button>
         </>
       }
     >
@@ -49,9 +51,7 @@ export function ConfirmDialog({
           <AlertTriangle className="w-5 h-5" />
         </div>
 
-        <p className="text-sm text-danger leading-relaxed">
-          {description}
-        </p>
+        <p className="text-sm text-fg-muted leading-relaxed">{description}</p>
       </div>
     </Modal>
   );

@@ -31,14 +31,14 @@ export function AlarmNotification({
             exit={
               reducedMotion ? { opacity: 0 } : { opacity: 0, y: -12, scale: 0.96 }
             }
-            transition={{ type: 'spring', stiffness: 400, damping: 30 }}
-            className="glass-strong rounded-2xl shadow-float border border-border-default p-4 pointer-events-auto w-full max-w-md"
+            transition={{ duration: reducedMotion ? 0 : 0.35, ease: [0.16, 1, 0.3, 1] }}
+            className="glass-strong rounded-2xl shadow-float p-4 pointer-events-auto w-full max-w-md"
             role="alert"
             aria-live="assertive"
           >
             <div className="flex items-start gap-3">
-              <div className="w-9 h-9 rounded-xl bg-brand-500/10 flex items-center justify-center shrink-0">
-                <BellRing className="w-5 h-5 text-brand-500 animate-pulse" />
+              <div className="w-9 h-9 rounded-xl border border-border-default bg-bg-elevated flex items-center justify-center shrink-0">
+                <BellRing className="w-5 h-5 text-fg animate-soft-pulse" />
               </div>
               <div className="flex-1 min-w-0 pt-0.5">
                 <p className="text-sm font-semibold text-fg">Focus session complete</p>

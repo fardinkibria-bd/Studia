@@ -67,8 +67,8 @@ export class ErrorBoundary extends Component<Props, State> {
         className="min-h-screen flex items-center justify-center p-6 bg-bg-base text-fg"
       >
         <div className="max-w-md text-center space-y-4">
-          <h1 className="text-2xl font-bold">Something went wrong</h1>
-          <p className="text-sm">
+          <h1 className="font-display text-2xl font-medium tracking-tight">Something went wrong</h1>
+          <p className="text-sm text-fg-muted">
             Studia hit an unexpected error. Your data is still saved in this
             browser.
           </p>
@@ -79,14 +79,14 @@ export class ErrorBoundary extends Component<Props, State> {
                 window.location.hash = "dashboard";
                 window.location.reload();
               }}
-              className="px-4 h-10 rounded-xl bg-brand-500 text-white text-sm font-medium"
+              className="px-4 h-10 rounded-[10px] bg-brand-800 dark:bg-fg text-white dark:text-bg-base text-sm font-medium shadow-btn transition-colors"
             >
               Reload
             </button>
             <button
               type="button"
               onClick={this.downloadBackup}
-              className="px-4 h-10 rounded-xl border border-border-default text-sm font-medium"
+              className="px-4 h-10 rounded-[10px] border border-border-default text-sm font-medium hover:bg-bg-muted transition-colors"
             >
               Download backup
             </button>

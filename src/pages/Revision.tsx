@@ -7,6 +7,9 @@ import {
   RefreshCw,
   Calendar,
   TrendingUp,
+  CheckCircle2,
+  Loader2,
+  AlertCircle,
 } from "lucide-react";
 import { useStore, uid } from "@/store/StoreContext";
 import { useToast } from "@/store/ToastContext";
@@ -19,6 +22,9 @@ import { Progress } from "@/components/ui/Progress";
 import { Badge } from "@/components/ui/Badge";
 import { EmptyState } from "@/components/ui/Feedback";
 import { SubjectPill } from "@/components/ui/Subject";
+import { PageHeader } from "@/components/ui/Card";
+import { Segmented } from "@/components/ui/Segmented";
+import { StatCard } from "@/components/ui/StatCard";
 import { Checkbox } from "@/components/animate-ui/components/radix/checkbox";
 import { PlayfulStrike } from "@/components/animate-ui/components/community/playful-todolist";
 import { cn } from "@/lib/utils";
@@ -141,19 +147,15 @@ export default function Revision() {
 
   return (
     <div className="p-4 lg:p-6 space-y-6 max-w-7xl mx-auto">
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-        <div>
-          <h2 className="text-2xl lg:text-3xl font-title font-bold tracking-tight">
-            Revision
-          </h2>
-          <p className="text-bg-surface text-sm mt-1">
-            Schedule topics and track your confidence.
-          </p>
-        </div>
-        <Button onClick={openAdd}>
-          <Plus className="w-4 h-4" /> Add Topic
-        </Button>
-      </div>
+      <PageHeader
+        title="Revision"
+        description="Schedule topics and track your confidence."
+        actions={
+          <Button onClick={openAdd}>
+            <Plus className="w-4 h-4" /> Add topic
+          </Button>
+        }
+      />
 
       {/* Two-column layout: Main content LEFT, Summary rail RIGHT */}
       <div className="flex flex-col md:flex-row items-start gap-4 lg:gap-6">
@@ -165,42 +167,41 @@ export default function Revision() {
               <div className="flex items-center justify-between mb-3">
                 <div className="flex items-center gap-2">
                   <TrendingUp className="w-4 h-4 text-brand-500" />
-                  <span className="text-bg-surface font-medium">
-                    Overall Revision Progress
+                  <span className="text-fg font-medium">
+                    Overall revision progress
                   </span>
                 </div>
-                <span className="text-sm font-bold">{completion}%</span>
+                <span className="font-display text-sm font-medium text-fg tabular-nums">
+                  {completion}%
+                </span>
               </div>
               <Progress value={completion} size="lg" />
             </div>
           </Card>
 
           {/* Filters */}
-          <div className="flex gap-2 overflow-x-auto pb-1">
-            {[
-              { id: "all", label: "All" },
-              { id: "upcoming", label: "Upcoming" },
-              { id: "in_progress", label: "In Progress" },
-              { id: "overdue", label: "Overdue" },
-              { id: "completed", label: "Completed" },
-            ].map((f) => (
-              <button
-                key={f.id}
-                onClick={() =>
-                  setFilter(
-                    f.id as
-                      | "all"
-                      | "upcoming"
-                      | "in_progress"
-                      | "completed"
-                      | "overdue",
-                  )
-                }
-                className={`shrink-0 px-3.5 py-1.5 rounded-lg text-sm font-medium transition-colors ${filter === f.id ? "bg-brand-500 text-white" : "bg-bg-surface border border-border-default text-fg-muted hover:text-fg"}`}
-              >
-                {f.label}
-              </button>
-            ))}
+          <div className="overflow-x-auto pb-1">
+            <Segmented
+              ariaLabel="Revision filter"
+              value={filter}
+              onChange={(v) =>
+                setFilter(
+                  v as
+                    | "all"
+                    | "upcoming"
+                    | "in_progress"
+                    | "completed"
+                    | "overdue",
+                )
+              }
+              options={[
+                { value: "all", label: "All" },
+                { value: "upcoming", label: "Upcoming" },
+                { value: "in_progress", label: "In progress" },
+                { value: "overdue", label: "Overdue" },
+                { value: "completed", label: "Completed" },
+              ]}
+            />
           </div>
 
           {/* Timeline */}
@@ -213,7 +214,7 @@ export default function Revision() {
                   description="Start your first revision session by adding a topic to review."
                   action={
                     <Button onClick={openAdd}>
-                      <Plus className="w-4 h-4" /> Add Topic
+                      <Plus className="w-4 h-4" /> Add topic
                     </Button>
                   }
                 />
@@ -237,23 +238,31 @@ export default function Revision() {
                             reducedMotion ? false : { opacity: 0, x: -10 }
                           }
                           animate={{ opacity: 1, x: 0 }}
-                          transition={{ delay: i * 0.04 }}
+                          transition={{ delay: reducedMotion ? 0 : i * 0.04 }}
                           className="relative pl-12"
                         >
                           {/* Timeline dot */}
                           <div
-                            className="absolute left-2.5 top-3 w-3 h-3 rounded-full border-2 border-bg-surface"
+                            className="absolute left-2.5 top-3 w-3 h-3 rounded-full border-2 border-bg-elevated"
                             style={{
                               backgroundColor: r.completed
                                 ? "rgb(var(--success))"
                                 : isOverdue
                                   ? "rgb(var(--danger))"
-                                  : (subject?.color ?? "rgb(var(--brand-500))"),
+                                  : (subject?.color ??
+                                    "rgb(var(--fg-default))"),
                             }}
                           />
 
                           <div
-                            className={`group p-4 rounded-xl border transition-colors ${r.completed ? "border-border-default opacity-70" : r.inProgress ? "bg-info/5 border-info/30" : "border-border-default hover:border-green-500"}`}
+                            className={cn(
+                              "group p-4 rounded-[12px] border transition-colors",
+                              r.completed
+                                ? "border-border-default opacity-70"
+                                : r.inProgress
+                                  ? "bg-info/5 border-info/30"
+                                  : "border-border-default hover:border-border-strong",
+                            )}
                           >
                             <div className="flex items-start gap-3">
                               <Checkbox
@@ -283,10 +292,10 @@ export default function Revision() {
                                     textClassName={cn(
                                       "text-sm font-medium",
                                       r.completed
-                                        ? "text-brand-600/85"
+                                        ? "text-fg-muted"
                                         : r.inProgress
-                                          ? "text-info"
-                                          : "text-brand-600/85",
+                                          ? "text-fg"
+                                          : "text-fg",
                                     )}
                                   >
                                     {r.title}
@@ -299,7 +308,7 @@ export default function Revision() {
                                         setEditing({ ...r });
                                         setModalOpen(true);
                                       }}
-                                      className="p-1.5 rounded-lg hover:bg-brand-500/85 text-brand-600 hover:text-fg"
+                                      className="p-1.5 rounded-[7px] text-brand-500 hover:text-fg hover:bg-brand-500/85 transition-colors"
                                     >
                                       <Pencil className="w-3.5 h-3.5" />
                                     </button>
@@ -307,7 +316,7 @@ export default function Revision() {
                                       type="button"
                                       aria-label={`Delete ${r.title}`}
                                       onClick={() => deleteRevision(r.id)}
-                                      className="p-1.5 rounded-lg hover:bg-danger/10 text-warning hover:text-danger"
+                                      className="p-1.5 rounded-[7px] text-warning hover:text-danger hover:bg-danger/10 transition-colors"
                                     >
                                       <Trash2 className="w-3.5 h-3.5" />
                                     </button>
@@ -316,7 +325,7 @@ export default function Revision() {
                                 <div className="flex items-center gap-2 mt-1.5 flex-wrap">
                                   <SubjectPill
                                     subject={subject}
-                                    className="text-xs text-purple-500"
+                                    className="text-xs"
                                   />
                                   <span className="flex items-center gap-1 text-xs text-fg-subtle">
                                     <Calendar className="w-3 h-3" />{" "}
@@ -343,7 +352,7 @@ export default function Revision() {
                                 {/* Confidence slider */}
                                 <div className="mt-3">
                                   <div className="flex items-center justify-between mb-1.5">
-                                    <span className="text-xs text-bg-surface">
+                                    <span className="text-xs text-fg-muted">
                                       Confidence
                                     </span>
                                     <span
@@ -355,7 +364,8 @@ export default function Revision() {
                                   <div className="flex items-center gap-2">
                                     <button
                                       onClick={() => updateConfidence(r.id, -5)}
-                                      className="w-7 h-7 rounded-lg bg-bg-surface hover:bg-info text-fg-muted text-sm font-bold shrink-0"
+                                      aria-label="Lower confidence"
+                                      className="w-7 h-7 rounded-[7px] border border-border-default text-fg-muted hover:text-fg hover:border-border-strong text-sm font-medium shrink-0 transition-colors"
                                     >
                                       –
                                     </button>
@@ -372,7 +382,8 @@ export default function Revision() {
                                     />
                                     <button
                                       onClick={() => updateConfidence(r.id, 5)}
-                                      className="w-7 h-7 rounded-lg bg-bg-surface hover:bg-info text-fg-muted text-sm font-bold shrink-0"
+                                      aria-label="Raise confidence"
+                                      className="w-7 h-7 rounded-[7px] border border-border-default text-fg-muted hover:text-fg hover:border-border-strong text-sm font-medium shrink-0 transition-colors"
                                     >
                                       +
                                     </button>
@@ -395,31 +406,43 @@ export default function Revision() {
         <div className="w-full md:w-56 lg:w-64 xl:w-72 shrink-0 flex flex-col gap-3">
           {[
             {
-              label: "Total Topics",
+              label: "Total topics",
               value: data.revisions.length,
-              color: "text-warning",
+              icon: RefreshCw,
+              tone: "brand" as const,
             },
             {
               label: "Completed",
               value: data.revisions.filter((r) => r.completed).length,
-              color: "text-success",
+              icon: CheckCircle2,
+              tone: "success" as const,
             },
-            { label: "In Progress", value: inProgress, color: "text-info" },
-            { label: "Upcoming", value: upcoming, color: "text-purple-600" },
+            {
+              label: "In progress",
+              value: inProgress,
+              icon: Loader2,
+              tone: "warning" as const,
+            },
+            {
+              label: "Upcoming",
+              value: upcoming,
+              icon: Calendar,
+              tone: "info" as const,
+            },
             {
               label: "Overdue",
               value: overdue,
-              color: overdue ? "text-danger" : "text-info",
+              icon: AlertCircle,
+              tone: "danger" as const,
             },
           ].map((s) => (
-            <Card key={s.label}>
-              <div className="p-4">
-                <p className="text-xs text-bg-surface">{s.label}</p>
-                <p className={`text-2xl font-bold mt-1 ${s.color}`}>
-                  {s.value}
-                </p>
-              </div>
-            </Card>
+            <StatCard
+              key={s.label}
+              label={s.label}
+              value={s.value}
+              icon={s.icon}
+              tone={s.tone}
+            />
           ))}
         </div>
       </div>
@@ -520,7 +543,7 @@ function RevisionModal({
             onChange={(e) =>
               setForm({ ...form, confidence: Number(e.target.value) })
             }
-            className="w-full accent-brand-500"
+            className="w-full accent-ink"
           />
         </div>
         <Textarea

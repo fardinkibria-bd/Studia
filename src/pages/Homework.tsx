@@ -10,6 +10,10 @@ import { Input, Select, Textarea } from "@/components/ui/Input";
 import { Badge } from "@/components/ui/Badge";
 import { EmptyState } from "@/components/ui/Feedback";
 import { SubjectPill } from "@/components/ui/Subject";
+import { PageHeader } from "@/components/ui/Card";
+import { Segmented } from "@/components/ui/Segmented";
+import { StatCard, type StatTone } from "@/components/ui/StatCard";
+import { ListChecks, Loader2, CheckCircle2 } from "lucide-react";
 import {
   PlayfulTodolist,
   type PlayfulTodolistItem,
@@ -134,19 +138,15 @@ export default function Homework() {
 
   return (
     <div className="p-4 lg:p-6 space-y-6 max-w-7xl mx-auto">
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-        <div>
-          <h2 className="text-2xl lg:text-3xl font-title font-bold tracking-tight">
-            Homework
-          </h2>
-          <p className="text-bg-surface text-sm mt-1">
-            Track assignments, deadlines, and progress.
-          </p>
-        </div>
-        <Button onClick={openAdd}>
-          <Plus className="w-4 h-4" /> Add Assignment
-        </Button>
-      </div>
+      <PageHeader
+        title="Homework"
+        description="Track assignments, deadlines, and progress."
+        actions={
+          <Button onClick={openAdd}>
+            <Plus className="w-4 h-4" /> Add assignment
+          </Button>
+        }
+      />
 
       {/* Two-column layout: Main content LEFT, Summary rail RIGHT */}
       <div className="flex flex-col md:flex-row items-start gap-4 lg:gap-6">
@@ -156,69 +156,76 @@ export default function Homework() {
           <div className="sticky top-0 z-10 -mx-4 px-4 lg:mx-0 lg:px-0 lg:static pb-2 lg:pb-0 bg-bg-base dark:bg-bg-base/95 backdrop-blur-sm lg:backdrop-blur-none">
             <Card>
               <div className="p-4 flex flex-col gap-3">
-              <div className="flex flex-col sm:flex-row gap-3">
-                <div className="flex-1 relative">
-                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-info" />
-                  <input
-                    type="text"
-                    value={search}
-                    onChange={(e) => setSearch(e.target.value)}
-                    placeholder="Search assignments..."
-                    className="w-full h-11 pl-10 pr-3 rounded-xl border border-bg-surface text-sm text-info placeholder:text-info focus:outline-none focus:ring-2 focus:ring-green-500"
-                  />
-                </div>
-                <Select
-                  value={sortBy}
-                  onChange={(e) =>
-                    setSortBy(e.target.value as "due" | "priority" | "title")
-                  }
-                  className="sm:w-44"
-                >
-                  <option value="due">Sort: Due date</option>
-                  <option value="priority">Sort: Priority</option>
-                  <option value="title">Sort: Title</option>
-                </Select>
-              </div>
-              <div className="flex flex-wrap gap-2">
-                {["all", "not_started", "in_progress", "completed"].map((s) => (
-                  <button
-                    key={s}
-                    onClick={() => setStatusFilter(s)}
-                    className={`px-3 py-1.5 rounded-lg bg-bg-surface text-xs font-medium transition-colors ${statusFilter === s ? "bg-brand-500 text-white" : "bg-bg-surface text-fg-muted hover:text-fg"}`}
+                <div className="flex flex-col sm:flex-row gap-3">
+                  <div className="flex-1 relative">
+                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-fg-subtle pointer-events-none" />
+                    <input
+                      type="text"
+                      value={search}
+                      onChange={(e) => setSearch(e.target.value)}
+                      placeholder="Search assignments"
+                      className="w-full h-11 pl-10 pr-3 rounded-[10px] border border-border-default bg-bg-elevated text-sm text-fg placeholder:text-fg-subtle hover:border-border-strong focus:border-fg focus-visible:outline-none transition-colors"
+                    />
+                  </div>
+                  <Select
+                    value={sortBy}
+                    onChange={(e) =>
+                      setSortBy(e.target.value as "due" | "priority" | "title")
+                    }
+                    className="sm:w-44"
                   >
-                    {s === "all" ? "All" : s.replace("_", " ")} (
-                    {s === "all"
-                      ? counts.all
-                      : counts[s as keyof typeof counts]}
-                    )
-                  </button>
-                ))}
-                <div className="w-px h-6 bg-border-default self-center" />
-                <Select
-                  value={subjectFilter}
-                  onChange={(e) => setSubjectFilter(e.target.value)}
-                  className="h-8 w-auto text-xs py-0"
-                >
-                  <option value="all">All subjects</option>
-                  {data.subjects.map((s) => (
-                    <option key={s.id} value={s.id}>
-                      {s.name}
-                    </option>
-                  ))}
-                </Select>
-                <Select
-                  value={priorityFilter}
-                  onChange={(e) => setPriorityFilter(e.target.value)}
-                  className="h-8 w-auto text-xs py-0"
-                >
-                  <option value="all">All priorities</option>
-                  <option value="high">High</option>
-                  <option value="medium">Medium</option>
-                  <option value="low">Low</option>
-                </Select>
+                    <option value="due">Sort: Due date</option>
+                    <option value="priority">Sort: Priority</option>
+                    <option value="title">Sort: Title</option>
+                  </Select>
+                </div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <Segmented
+                    ariaLabel="Homework status filter"
+                    value={statusFilter}
+                    onChange={(v) => setStatusFilter(v)}
+                    options={([
+                      "all",
+                      "not_started",
+                      "in_progress",
+                      "completed",
+                    ] as const).map((s) => ({
+                      value: s,
+                      label:
+                        s === "all"
+                          ? "All"
+                          : s.charAt(0).toUpperCase() + s.slice(1).replace("_", " "),
+                    }))}
+                  />
+                  <div
+                    className="w-px h-6 bg-border-default self-center"
+                    aria-hidden
+                  />
+                  <Select
+                    value={subjectFilter}
+                    onChange={(e) => setSubjectFilter(e.target.value)}
+                    className="h-8 w-auto text-xs py-0"
+                  >
+                    <option value="all">All subjects</option>
+                    {data.subjects.map((s) => (
+                      <option key={s.id} value={s.id}>
+                        {s.name}
+                      </option>
+                    ))}
+                  </Select>
+                  <Select
+                    value={priorityFilter}
+                    onChange={(e) => setPriorityFilter(e.target.value)}
+                    className="h-8 w-auto text-xs py-0"
+                  >
+                    <option value="all">All priorities</option>
+                    <option value="high">High</option>
+                    <option value="medium">Medium</option>
+                    <option value="low">Low</option>
+                  </Select>
+                </div>
               </div>
-            </div>
-          </Card>
+            </Card>
           </div>
 
           {/* List */}
@@ -240,7 +247,7 @@ export default function Homework() {
                   action={
                     data.homework.length === 0 ? (
                       <Button onClick={openAdd}>
-                        <Plus className="w-4 h-4" /> Add Assignment
+                        <Plus className="w-4 h-4" /> Add assignment
                       </Button>
                     ) : undefined
                   }
@@ -262,16 +269,13 @@ export default function Homework() {
                             : false,
                       variant: "success",
                       description: h.description ? (
-                        <p className="text-xs text-brand-600/85 line-clamp-2">
+                        <p className="text-xs text-fg-muted line-clamp-2">
                           {h.description}
                         </p>
                       ) : undefined,
                       meta: (
                         <>
-                          <SubjectPill
-                            subject={subject}
-                            className=" text-purple-500 text-xs"
-                          />
+                          <SubjectPill subject={subject} className="text-xs" />
                           <Badge
                             variant={
                               h.priority === "high"
@@ -310,13 +314,15 @@ export default function Homework() {
                               setEditing({ ...h });
                               setModalOpen(true);
                             }}
-                            className="p-1.5 rounded-lg hover:bg-brand-500/85 text-brand-500/85 hover:text-fg"
+                            aria-label={`Edit ${h.title}`}
+                            className="p-1.5 rounded-[7px] text-brand-500 hover:text-fg hover:bg-brand-500/85 transition-colors"
                           >
                             <Pencil className="w-3.5 h-3.5" />
                           </button>
                           <button
                             onClick={() => deleteHomework(h.id)}
-                            className="p-1.5 rounded-lg hover:bg-danger/10 text-warning hover:text-danger"
+                            aria-label={`Delete ${h.title}`}
+                            className="p-1.5 rounded-[7px] text-warning hover:text-danger hover:bg-danger/10 transition-colors"
                           >
                             <Trash2 className="w-3.5 h-3.5" />
                           </button>
@@ -334,31 +340,38 @@ export default function Homework() {
         {/* Summary Cards Rail */}
         <div className="w-full md:w-56 lg:w-64 xl:w-72 shrink-0 flex flex-col gap-3">
           {[
-            { label: "Total", value: counts.all, color: "text-warning" },
             {
-              label: "Not Started",
-              value: counts.not_started,
-              color: "text-purple-600",
+              label: "Total",
+              value: counts.all,
+              icon: BookOpen,
+              tone: "warning",
             },
             {
-              label: "In Progress",
+              label: "Not started",
+              value: counts.not_started,
+              icon: ListChecks,
+              tone: "brand",
+            },
+            {
+              label: "In progress",
               value: counts.in_progress,
-              color: "text-info",
+              icon: Loader2,
+              tone: "info",
             },
             {
               label: "Completed",
               value: counts.completed,
-              color: "text-green-600",
+              icon: CheckCircle2,
+              tone: "success",
             },
           ].map((s) => (
-            <Card key={s.label}>
-              <div className="p-4">
-                <p className="text-xs text-bg-surface">{s.label}</p>
-                <p className={`text-2xl font-bold mt-1 ${s.color}`}>
-                  {s.value}
-                </p>
-              </div>
-            </Card>
+            <StatCard
+              key={s.label}
+              label={s.label}
+              value={s.value}
+              icon={s.icon}
+              tone={s.tone as StatTone}
+            />
           ))}
         </div>
       </div>

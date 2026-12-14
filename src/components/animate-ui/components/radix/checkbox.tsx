@@ -22,14 +22,14 @@ import { useTheme } from '@/store/ThemeContext';
  * variant's tone, while `indeterminate` (in-progress) always renders in info.
  */
 const checkboxVariants = cva(
-  'peer shrink-0 flex items-center justify-center outline-none focus-visible:ring-[3px] focus-visible:ring-brand-500/30 focus-visible:ring-offset-2 focus-visible:ring-offset-bg-base disabled:cursor-not-allowed disabled:opacity-50 transition-colors duration-300 [&[data-state=checked],&[data-state=indeterminate]]:text-white [&[data-state=indeterminate]]:bg-info [&[data-state=checked],&[data-state=indeterminate]]:border-transparent',
+  'peer shrink-0 flex items-center justify-center outline-none focus-visible:ring-[3px] focus-visible:ring-ink/25 focus-visible:ring-offset-2 focus-visible:ring-offset-bg-base disabled:cursor-not-allowed disabled:opacity-50 transition-colors duration-200 [&[data-state=checked],&[data-state=indeterminate]]:text-white [&[data-state=indeterminate]]:bg-info [&[data-state=checked],&[data-state=indeterminate]]:border-transparent',
   {
     variants: {
       variant: {
-        default: ' border border-bg-surface [&[data-state=checked]]:bg-brand-500',
-        accent: 'bg-bg-muted [&[data-state=checked]]:bg-brand-500',
-        success: ' border border-bg-surface [&[data-state=checked]]:bg-success',
-        info: ' border border-bg-surface [&[data-state=checked]]:bg-info',
+        default: ' border border-border-strong [&[data-state=checked]]:bg-ink',
+        accent: 'bg-bg-muted [&[data-state=checked]]:bg-ink',
+        success: ' border border-border-strong [&[data-state=checked]]:bg-ink',
+        info: ' border border-border-strong [&[data-state=checked]]:bg-info',
       },
       size: {
         default: 'size-5 rounded-md',
@@ -71,8 +71,8 @@ function Checkbox({
 
   return (
     <CheckboxPrimitive
-      whileTap={reducedMotion ? undefined : { scale: 0.1 }}
-      whileHover={reducedMotion ? undefined : { scale: 1.08 }}
+      whileTap={reducedMotion ? undefined : { scale: 0.9 }}
+      whileHover={reducedMotion ? undefined : { scale: 1.06 }}
       className={cn(
         checkboxVariants({ variant, size, className }),
         variant !== 'info' &&

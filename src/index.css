@@ -2,6 +2,13 @@
 @import "tailwindcss/components";
 @import "tailwindcss/utilities";
 
+/* ─────────────────────────────────────────────────────────────────────
+   Typefaces
+   Studia's original self-hosted display faces (Arbutus, Fontdiner Swanky,
+   Risque, Silkscreen) plus the neutral UI sans. The visual redesign changes
+   colors, surfaces and motion only — the type system stays as it was.
+   ───────────────────────────────────────────────────────────────────── */
+
 @font-face {
   font-family: "Arbutus";
   src: url("/fonts/arbutus-regular.woff2") format("woff2");
@@ -43,21 +50,49 @@
 }
 
 @layer base {
-  :root {
-    /* Light theme */
-    --bg-base: 255 252 244;
-    --bg-sidebar: 255 252 244;
-    --border-sidebar: 107 53 42;
-    --bg-surface: 107 53 42;
-    --bg-elevated: 255 255 255;
-    --bg-muted: 107 53 63;
-    --fg-default: 255 241 166;
-    --fg-muted: 232 222 255;
-    --fg-subtle: 255 252 244;
-    --border-default: 226 232 240;
-    --border-strong: 203 213 225;
 
-    --brand-50: 240 249 255;
+  /*
+   * Design tokens — quiet, editorial, monochrome greyscale with a faint
+   * cool tint. Hex values are exposed under portfolio-inspired names
+   * (--color-page, --color-panel, --color-ink, …) while the existing
+   * rgb-channel tokens remain the canonical source for Tailwind utilities
+   * (rgb(var(--x) / <alpha>)). Dark mode inverts the same tone scale
+   * rather than introducing new hues.
+   */
+  :root {
+    /* Native form controls (checkbox accents, range sliders, select popups)
+       follow the theme so no OS-level hue leaks into the grayscale palette. */
+    color-scheme: light;
+
+    /* Light theme */
+    --color-page: #f6f6f8;
+    --color-panel: #ededf0;
+    --color-panel-deep: #d8d9dd;
+    --color-ink: #111114;
+    --color-ink-soft: #7d7e85;
+    --color-text: #5a5c63;
+    --color-border: #dcdce1;
+    --color-border-strong: #bdbec4;
+    --color-btn-dark: #18181b;
+    --color-btn-dark-hover: #2a2a2f;
+    --color-btn-light: #f7f7f9;
+    --color-on-dark: #ffffff;
+
+    /* Tone ramp: 50 = lightest surface, 900 = darkest ink */
+    --bg-base: 246 246 248;
+    --bg-sidebar: 246 246 248;
+    --border-sidebar: 220 220 225;
+    --bg-surface: 237 237 240;
+    --bg-elevated: 255 255 255;
+    --bg-muted: 227 227 231;
+    --fg-default: 17 17 20;
+    --fg-muted: 90 92 99;
+    --fg-subtle: 125 126 133;
+    --border-default: 220 220 225;
+    --border-strong: 189 190 196;
+
+    /* Primary (HeroUI-style "brand" ramp) maps to the ink scale */
+    --brand-50: 246 246 248;
     --brand-100: 224 242 254;
     --brand-200: 186 230 253;
     --brand-300: 125 211 252;
@@ -68,29 +103,41 @@
     --brand-800: 7 89 133;
     --brand-900: 12 74 110;
 
+    /* Accent ramp (teal) — used by achievement highlights */
     --accent-400: 45 212 191;
     --accent-500: 20 184 166;
     --accent-600: 13 148 136;
 
+    /* Status hues — the original saturated accents */
     --success: 16 185 129;
     --warning: 245 158 11;
     --danger: 239 68 68;
     --info: 59 130 246;
+
+    /* Button color-slide fill colors (opposite surface of the button base).
+       Full colors, not rgb channels, so they work directly in
+       `background-color` without an rgb() wrapper. */
+    --btn-fill-light: #f7f7f9;
+    /* rises over a dark button */
+    --btn-fill-dark: #18181b;
+    /* rises over a light button */
   }
 
   .dark {
-    /* Dark theme - independently designed, not inverted */
-    --bg-base: 7 11 22;
-    --bg-sidebar: 21 27 41;
-    --border-sidebar: 40 48 72;
-    --bg-surface: 21 27 41;
-    --bg-elevated: 21 27 41;
-    --bg-muted: 37 45 64;
-    --fg-default: 240 240 248;
-    --fg-muted: 160 176 192;
-    --fg-subtle: 112 128 152;
-    --border-default: 40 48 72;
-    --border-strong: 48 56 72;
+    color-scheme: dark;
+
+    /* Dark theme — inverted tones, same closed palette */
+    --bg-base: 11 11 13;
+    --bg-sidebar: 17 17 20;
+    --border-sidebar: 45 45 50;
+    --bg-surface: 24 24 27;
+    --bg-elevated: 30 30 34;
+    --bg-muted: 37 37 42;
+    --fg-default: 245 245 247;
+    --fg-muted: 168 169 175;
+    --fg-subtle: 120 121 128;
+    --border-default: 45 45 50;
+    --border-strong: 66 66 72;
 
     --brand-50: 12 74 110;
     --brand-100: 7 89 133;
@@ -111,26 +158,48 @@
     --warning: 251 191 36;
     --danger: 248 113 113;
     --info: 96 165 250;
+
+    --btn-fill-light: #f5f5f7;
+    --btn-fill-dark: #111114;
   }
 
-  * {
-    @apply border-border;
+  @layer base {
+    * {
+      @apply border-border;
+    }
   }
 
   html {
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
+    scrollbar-gutter: stable;
+    background-color: var(--color-page);
+  }
+
+  .dark html,
+  html.dark {
+    background-color: rgb(var(--bg-base));
   }
 
   body {
-    @apply bg-bg-base text-green-700/85 dark:text-fg font-sans;
+    @apply bg-bg-base text-fg font-sans;
     font-feature-settings: "cv11", "ss01";
+    -webkit-font-smoothing: antialiased;
   }
 
-  /* Focus visibility */
+  h1,
+  h2,
+  h3,
+  h4 {
+    @apply font-display font-medium tracking-tight text-fg;
+  }
+
+  /* Focus visibility — 2px ink ring, offset 3px, never removed */
   :focus-visible {
-    @apply outline-none ring-2 ring-brand-500 ring-offset-2 ring-offset-bg-base;
+    @apply outline-none;
+    outline: 2px solid rgb(var(--fg-default));
+    outline-offset: 3px;
   }
 
   /* Scrollbar */
@@ -153,23 +222,104 @@
     @apply bg-border-strong;
   }
 
-  /* Selection */
+  /* Selection — tone-based, no hue */
   ::selection {
-    @apply bg-brand-500/20 text-fg;
+    background-color: rgb(var(--fg-default) / 0.14);
+    color: rgb(var(--fg-default));
   }
 }
 
 @layer components {
+
+  /* Frosted dark glass — mirrors the reference's hero glass card */
   .glass {
-    @apply bg-bg-surface/70 backdrop-blur-xl border border-border-default;
+    background-color: rgb(36 36 36 / 0.45);
+    -webkit-backdrop-filter: blur(16px) saturate(120%);
+    backdrop-filter: blur(16px) saturate(120%);
+    border: 1px solid rgb(255 255 255 / 0.14);
+    color: #fff;
   }
 
   .glass-strong {
-    @apply bg-white/30 backdrop-blur-sm border-2 border-bg-surface;
+    background-color: rgb(var(--bg-elevated) / 0.86);
+    -webkit-backdrop-filter: blur(16px) saturate(120%);
+    backdrop-filter: blur(16px) saturate(120%);
+    border: 1px solid rgb(var(--border-default) / 0.9);
+  }
+
+  .dark .glass-strong {
+    background-color: rgb(var(--bg-surface) / 0.86);
+    border-color: rgb(255 255 255 / 0.08);
   }
 
   .glass-strong-landing {
-    @apply bg-black/30 backdrop-blur-sm;
+    background-color: rgb(40 40 46 / 0.62);
+    color: #fff;
+    border-color: rgb(255 255 255 / 0.12);
+  }
+
+  /*
+   * Frosted hero info card (reference: lower-right of the hero panel).
+   * Solid fallback tint when backdrop-filter is unsupported.
+   */
+  .glass-card {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 20px;
+    border-radius: 20px;
+    background-color: rgb(40 40 46 / 0.62);
+    -webkit-backdrop-filter: blur(16px) saturate(120%);
+    backdrop-filter: blur(16px) saturate(120%);
+    border: 1px solid rgb(255 255 255 / 0.28);
+    color: #fff;
+  }
+
+  @supports not ((backdrop-filter: blur(16px)) or (-webkit-backdrop-filter: blur(16px))) {
+    .glass-card {
+      background-color: rgb(40 40 46 / 0.85);
+    }
+  }
+
+  .glass-card__eyebrow {
+    display: block;
+    font-size: 12px;
+    line-height: 1.2;
+    color: rgb(255 255 255 / 0.62);
+    margin-bottom: 4px;
+  }
+
+  .glass-card__title {
+    display: block;
+    font-size: 16px;
+    font-weight: 500;
+    line-height: 1.3;
+    color: #fff;
+  }
+
+  .glass-card__desc {
+    margin-top: 4px;
+    font-size: 13px;
+    line-height: 1.45;
+    color: rgb(255 255 255 / 0.8);
+  }
+
+  .glass-card__btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    min-width: 48px;
+    border-radius: 12px;
+    background-color: #fff;
+    color: var(--color-ink);
+    transition: transform 200ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .glass-card__btn:hover {
+    transform: scale(1.04);
   }
 
   .sidebar-surface {
@@ -180,205 +330,146 @@
     border-color: rgb(var(--border-sidebar));
   }
 
+  /*
+   * Card surface — flat panel tone, hairline border, no shadow.
+   * Separation comes from tone, not elevation.
+   */
   .card-base {
     @apply rounded-2xl relative;
     overflow: hidden;
-    background-color: #faf8f3;
-    border: 2px solid #e8e0d0;
-    box-shadow:
-      0 2px 4px rgba(85, 75, 60, 0.05),
-      0 8px 16px -2px rgba(85, 75, 60, 0.08),
-      0 24px 40px -10px rgba(85, 75, 60, 0.08);
+    background-color: rgb(var(--bg-surface));
+    border: 1px solid rgb(var(--border-default));
+    box-shadow: none;
+    transition:
+      border-color 200ms cubic-bezier(0.16, 1, 0.3, 1),
+      background-color 200ms cubic-bezier(0.16, 1, 0.3, 1);
   }
 
-  /* Ensure card content wrapper gets proper background in both modes */
-  .card-base>div:not(.skeleton) {
-    margin: 0.75rem;
-    border: 1px solid rgba(220, 210, 194, 0.9);
-    border-radius: 0.875rem;
-    background: rgba(255, 253, 248, 0.94);
-    box-shadow:
-      0 1px 1px rgba(85, 75, 60, 0.04),
-      0 5px 12px rgba(85, 75, 60, 0.08);
+  .card-base:hover {
+    border-color: rgb(var(--border-strong));
   }
 
-  .card-base>div:not(.skeleton)+div:not(.skeleton) {
-    margin-top: 0.5rem;
+  /* Running focus ring: a faint neutral halo that breathes, no colored glow */
+  .animate-pulse-ring {
+    box-shadow: 0 0 0 1px rgb(var(--border-default)),
+      0 0 32px rgb(var(--fg-default) / 0.12);
   }
 
-  .card-base>div:not(.skeleton)>.border-b {
-    border-bottom-color: rgba(220, 210, 194, 0.75);
+  /*
+   * Button color-slide (reference: hero primary / secondary buttons).
+   * A tone layer fills the button from the bottom edge on hover, and the
+   * label tone is flipped by the CSS custom property on the same element.
+   * The fill tone is supplied per variant via `--btn-fill` (see Button.tsx).
+   */
+  .btn-split {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
   }
 
-  .card-base::before,
-  .paper-card::before {
+  /*
+   * The fill sits ABOVE the button's own background (z-index 1) but BELOW the
+   * label (z-index 2). A negative/zero z-index would paint it behind the
+   * opaque `bg-*` and the slide would be invisible.
+   */
+  .btn-split::before {
     content: "";
     position: absolute;
     inset: 0;
-    background-image:
-      /* Vertical ruled lines */
-      linear-gradient(to right, #ece7db 1px, transparent 1px),
-      /* Horizontal ruled lines */
-      linear-gradient(to bottom, #ece7db 1px, transparent 1px);
-    background-size:
-      32px 100%,
-      100% 32px;
-    background-position:
-      0 8px,
-      0 8px;
-    pointer-events: none;
-    z-index: 0;
-  }
-
-  .card-base>*,
-  .paper-card>* {
-    position: relative;
     z-index: 1;
-  }
-
-  /* Subtle college/legal ruled horizontal faint guide lines spaced at 32px */
-  .ruled-notebook-paper {
-    background-color: #faf8f3;
-    background-image:
-      linear-gradient(to right,
-        transparent 54px,
-        rgba(235, 120, 120, 0.22) 54px,
-        rgba(235, 120, 120, 0.22) 55.5px,
-        transparent 55.5px),
-      linear-gradient(to bottom, #ece7db 1px, transparent 1px);
-    background-size:
-      100% 100%,
-      100% 32px;
-    background-position:
-      0 0,
-      0 8px;
-  }
-
-  /* Standard clean notebook grid without the red margin bar for compact widgets */
-  .ruled-compact-paper {
-    background-color: #faf8f3;
-    background-image: linear-gradient(to bottom, #ece7db 1px, transparent 1px);
-    background-size: 100% 30px;
-    background-position: 0 10px;
-  }
-
-  .paper-card {
-    background-color: #faf8f3;
-    border: 2px solid #e8e0d0;
-    overflow: hidden;
-    box-shadow:
-      0 2px 4px rgba(85, 75, 60, 0.05),
-      0 8px 16px -2px rgba(85, 75, 60, 0.08),
-      0 24px 40px -10px rgba(85, 75, 60, 0.08);
-    position: relative;
-  }
-
-  /* Tactile Dog-Eared / Folded Corner Styles */
-  .dogear-tr {
-    position: relative;
-    background: linear-gradient(225deg, transparent 24px, #faf8f3 24px);
-  }
-
-  .dogear-tr::after {
-    content: "";
-    position: absolute;
-    top: 0;
-    right: 0;
-    width: 0;
-    height: 0;
-    border-style: solid;
-    border-width: 0 25px 25px 0;
-    border-color: transparent #e8e0d0 transparent transparent;
-    border-bottom-left-radius: 4px;
-    border-top-right-radius: 14px;
-    box-shadow: -2px 2px 5px rgba(60, 50, 35, 0.12);
+    border-radius: inherit;
+    background-color: var(--btn-fill, transparent);
+    transform: translateY(101%);
+    transition: transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
     pointer-events: none;
   }
 
-  .dogear-tl {
+  .btn-split>span {
     position: relative;
-    background: linear-gradient(135deg, transparent 24px, #faf8f3 24px);
+    z-index: 2;
   }
 
-  .dogear-tl::after {
-    content: "";
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 0;
-    height: 0;
-    border-style: solid;
-    border-width: 25px 25px 0 0;
-    border-color: #e8e0d0 transparent transparent transparent;
-    border-bottom-right-radius: 4px;
-    border-top-left-radius: 14px;
-    box-shadow: 2px 2px 5px rgba(60, 50, 35, 0.12);
-    pointer-events: none;
+  .btn-split:hover::before {
+    transform: translateY(0);
   }
 
-  .dogear-br {
-    position: relative;
-    background: linear-gradient(315deg, transparent 24px, #faf8f3 24px);
+  .btn-split:hover {
+    color: var(--btn-split-text, var(--color-ink));
   }
 
-  .dogear-br::after {
-    content: "";
-    position: absolute;
-    bottom: 0;
-    right: 0;
-    width: 0;
-    height: 0;
-    border-style: solid;
-    border-width: 0 0 25px 25px;
-    border-color: transparent transparent #e8e0d0 transparent;
-    border-top-left-radius: 4px;
-    border-bottom-right-radius: 14px;
-    box-shadow: -2px -2px 5px rgba(60, 50, 35, 0.12);
-    pointer-events: none;
+  .dark .btn-split:hover {
+    color: var(--btn-split-text-dark, var(--color-ink));
   }
 
-  .dogear-bl {
-    position: relative;
-    background: linear-gradient(45deg, transparent 24px, #faf8f3 24px);
+  .btn-split:active {
+    transform: translateY(1px);
   }
 
-  .dogear-bl::after {
-    content: "";
-    position: absolute;
-    bottom: 0;
-    left: 0;
-    width: 0;
-    height: 0;
-    border-style: solid;
-    border-width: 25px 0 0 25px;
-    border-color: transparent transparent transparent #e8e0d0;
-    border-top-right-radius: 4px;
-    border-bottom-left-radius: 14px;
-    box-shadow: 2px -2px 5px rgba(60, 50, 35, 0.12);
-    pointer-events: none;
+  /* small inline action buttons on card rows behave like the nav links */
+  .link-quiet {
+    color: rgb(var(--fg-muted));
+    transition: color 150ms ease, opacity 150ms ease;
+  }
+
+  .link-quiet:hover {
+    color: rgb(var(--fg-default));
+  }
+
+  /*
+   * Smaller card surface for nested panels (playlists, subject rows).
+   * Paper-white in light mode, lifted tone in dark mode.
+   */
+  .surface-card {
+    background-color: rgb(var(--bg-elevated));
+    border: 1px solid rgb(var(--border-default));
+    border-radius: 0.875rem;
+    transition: border-color 150ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .surface-card:hover {
+    border-color: rgb(var(--border-strong));
+  }
+
+  /* Large tinted panel (hero) */
+  .surface-panel {
+    background: linear-gradient(100deg,
+        rgb(var(--bg-surface)) 0%,
+        rgb(var(--bg-surface)) 55%,
+        rgb(var(--bg-muted)) 100%);
+    border: 1px solid rgb(var(--border-default));
+    border-radius: 32px;
+  }
+
+  .dark .surface-panel {
+    background: linear-gradient(100deg,
+        rgb(var(--bg-surface)) 0%,
+        rgb(var(--bg-surface)) 55%,
+        rgb(var(--bg-elevated)) 100%);
+  }
+
+  /* Secondary line in a two-tone serif heading (large text only) */
+  .text-soft {
+    color: rgb(var(--fg-subtle));
   }
 
   .gradient-text {
-    @apply bg-gradient-to-r from-brand-500 to-accent-500 bg-clip-text text-transparent;
+    @apply text-fg;
   }
 
+  /* Flat, faint hairline grid — decorative only, no glow */
   .grid-pattern {
     background-image:
-      linear-gradient(to right,
-        rgb(var(--border-default) / 0.4) 1px,
-        transparent 1px),
-      linear-gradient(to bottom,
-        rgb(var(--border-default) / 0.4) 1px,
-        transparent 1px);
+      linear-gradient(to right, rgb(var(--border-default) / 0.6) 1px, transparent 1px),
+      linear-gradient(to bottom, rgb(var(--border-default) / 0.6) 1px, transparent 1px);
     background-size: 40px 40px;
   }
 
   .dot-pattern {
-    background-image: radial-gradient(rgb(var(--border-default) / 0.6) 1px,
-        transparent 1px);
+    background-image: radial-gradient(rgb(var(--border-default) / 0.8) 1px, transparent 1px);
     background-size: 20px 20px;
   }
 
+  /* Skeleton shimmer on panel tones */
   .skeleton {
     @apply relative overflow-hidden bg-bg-muted rounded-lg;
   }
@@ -393,263 +484,132 @@
     transform: translateX(-100%);
     background-image: linear-gradient(90deg,
         transparent,
-        rgb(var(--fg-subtle) / 0.08),
+        rgb(var(--bg-elevated) / 0.7),
         transparent);
-    animation: shimmer 1.8s infinite;
+    animation: shimmer 1.6s cubic-bezier(0.16, 1, 0.3, 1) infinite;
   }
 
-  /* ========================================
-     DARK MODE CARD & PAPER RESETS
-     Preserves light mode notebook theme
-     while providing clean dark mode UI
-     ======================================== */
-
-  /* Dark mode card base - elevated surface with proper depth */
-  .dark .card-base {
-    background-color: rgb(var(--bg-elevated)) !important;
-    border: 1px solid rgb(var(--border-default)) !important;
-    box-shadow:
-      0 1px 2px rgba(0, 0, 0, 0.25),
-      0 2px 4px rgba(0, 0, 0, 0.15),
-      0 4px 8px rgba(0, 0, 0, 0.1) !important;
-    overflow: hidden;
+  /* Active navigation surface */
+  .nav-active {
+    background-color: rgb(var(--fg-default) / 0.06);
+    color: rgb(var(--fg-default));
+    border: 1px solid rgb(var(--border-default));
   }
 
-  /* Fix card content wrapper in dark mode */
-  .dark .card-base>div:not(.skeleton) {
-    margin: 0 !important;
-    border: none !important;
-    border-radius: 0 !important;
-    background: transparent !important;
-    box-shadow: none !important;
+  .dark .nav-active {
+    background-color: rgb(255 255 255 / 0.06);
   }
 
-  /* Remove notebook grid pattern in dark mode */
-  .dark .card-base::before,
-  .dark .paper-card::before {
-    display: none !important;
+  /*
+   * Page-level atmospheric tints. Quiet, hue-free washes that give the
+   * monochrome layout some depth on the landing page without breaking the
+   * closed greyscale palette.
+   */
+  .mood-calm {
+    background-image: radial-gradient(120% 90% at 12% 8%,
+        rgb(var(--bg-muted) / 0.55) 0%,
+        transparent 60%);
   }
 
-  /* Fix border colors in dark mode */
-  .dark .card-base .border-b {
-    border-bottom-color: rgb(var(--border-default)) !important;
+  .mood-ink {
+    background-image: radial-gradient(90% 70% at 82% 0%,
+        rgb(var(--fg-default) / 0.06) 0%,
+        transparent 55%);
   }
 
-  .dark .card-base .border-b-border-default {
-    border-bottom-color: rgb(var(--border-default)) !important;
+  .dark .mood-calm {
+    background-image: radial-gradient(120% 90% at 12% 8%,
+        rgb(var(--bg-muted) / 0.7) 0%,
+        transparent 60%);
   }
 
-  /* Ensure proper padding in dark mode */
-  .dark .card-base .p-5 {
-    padding: 1.25rem !important;
+  .dark .mood-ink {
+    background-image: radial-gradient(90% 70% at 82% 0%,
+        rgb(255 255 255 / 0.04) 0%,
+        transparent 55%);
   }
 
-  /* Dark mode hover states for cards */
-  .dark .card-base.hover\:shadow-float:hover {
-    box-shadow:
-      0 4px 8px rgba(0, 0, 0, 0.3),
-      0 8px 16px rgba(0, 0, 0, 0.2),
-      0 16px 32px rgba(0, 0, 0, 0.15) !important;
+  /*
+   * Marquee track for the "built with" strip. The track holds two identical
+   * copies of the list; translating it by 50% swaps them seamlessly. Pauses on
+   * hover; removed entirely under reduced motion.
+   */
+  .marquee {
+    display: flex;
+    width: 100%;
+    mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
   }
 
-  .dark .paper-card {
-    background-color: rgb(var(--bg-surface)) !important;
-    border: 1px solid rgb(var(--border-default)) !important;
-    box-shadow: none !important;
+  .marquee__group {
+    display: flex;
+    align-items: center;
+    animation: marquee-scroll 30s linear infinite;
   }
 
-  .dark .ruled-notebook-paper,
-  .dark .ruled-compact-paper {
-    background-color: transparent !important;
-    background-image: none !important;
+  /*
+   * Defined here rather than in tailwind.config.js: the marquee is a plain CSS
+   * rule, not an `animate-*` utility, so Tailwind would tree-shake a config
+   * keyframe it considers unused. Declaring it locally guarantees it ships.
+   */
+  @keyframes marquee-scroll {
+    from {
+      transform: translateX(0);
+    }
+
+    to {
+      transform: translateX(-50%);
+    }
   }
 
-  .dark .dogear-tr,
-  .dark .dogear-tl,
-  .dark .dogear-br,
-  .dark .dogear-bl {
-    background: rgb(var(--bg-elevated)) !important;
+  .marquee:hover .marquee__group {
+    animation-play-state: paused;
   }
 
-  .dark .dogear-tr::after,
-  .dark .dogear-tl::after,
-  .dark .dogear-br::after,
-  .dark .dogear-bl::after {
-    display: none !important;
+  /* Segmented control track */
+  .segmented {
+    @apply inline-flex p-1 gap-1 rounded-lg;
+    background-color: rgb(var(--bg-muted));
+    border: 1px solid rgb(var(--border-default));
   }
 
-  .dark .text-bg-surface {
-    color: rgb(var(--fg-muted)) !important;
+  .segmented-item {
+    @apply inline-flex items-center gap-1.5 px-3.5 h-8 rounded-md text-sm font-medium;
+    color: rgb(var(--fg-muted));
+    transition:
+      color 200ms cubic-bezier(0.16, 1, 0.3, 1);
   }
 
-  .dark .text-bg-surface\/80,
-  .dark .text-bg-surface\/100 {
-    color: rgb(var(--fg-subtle)) !important;
+  .segmented-item:hover {
+    color: rgb(var(--fg-default));
   }
 
-  .dark h1.text-bg-surface,
-  .dark h2.text-bg-surface,
-  .dark h3.text-bg-surface,
-  .dark h4.text-bg-surface,
-  .dark .font-semibold.text-bg-surface,
-  .dark .font-bold.text-bg-surface,
-  .dark .font-medium.text-bg-surface {
-    color: rgb(var(--fg-default)) !important;
+  .segmented-item[aria-pressed="true"] {
+    color: rgb(var(--fg-default));
   }
 
-  .dark .border-bg-surface,
-  .dark .border-bg-surface\/100 {
-    border-color: rgb(var(--border-default)) !important;
-  }
-
-  /* Fix border-bg-surface on sidebar and topbar layout borders */
-  .dark .border-r.border-bg-surface {
-    border-right-color: rgb(var(--border-default)) !important;
-  }
-
-  .dark .border-b.border-bg-surface {
-    border-bottom-color: rgb(var(--border-default)) !important;
-  }
-
-  .dark .border-l.border-bg-surface {
-    border-left-color: rgb(var(--border-default)) !important;
-  }
-
-  /* Input and Select fields with bg-surface border */
-  .dark input.border-bg-surface,
-  .dark select.border-bg-surface {
-    border-color: rgb(var(--border-default)) !important;
-    color: rgb(var(--fg-default)) !important;
-    background-color: rgb(var(--bg-surface)) !important;
-  }
-
-  /* Inline containers with border-bg-surface (e.g., filter pill groups) */
-  .dark .border-2.border-bg-surface,
-  .dark .border.border-bg-surface {
-    border-color: rgb(var(--border-default)) !important;
-  }
-
-  .dark h1.text-green-700\/85,
-  .dark h2.text-green-700\/85,
-  .dark h3.text-green-700\/85 {
-    color: rgb(var(--fg-default)) !important;
-  }
-
-  .dark .text-purple-500,
-  .dark .text-purple-600 {
-    color: rgb(var(--fg-default)) !important;
-  }
-
-  .dark .text-green-500,
-  .dark .text-green-500\/85,
-  .dark .text-green-600 {
-    color: rgb(var(--brand-500)) !important;
-  }
-
-  .dark .text-bg-muted {
-    color: rgb(var(--fg-muted)) !important;
-  }
-
-  /* Keep active and hover accents cyan in dark mode. */
-  .dark .hover\:text-green-600:hover,
-  .dark .hover\:text-green-500:hover {
-    color: rgb(var(--brand-500)) !important;
-  }
-
-  /* Fix text-green-700 used on body/elements in dark mode */
-  .dark .text-green-700,
-  .dark .text-green-700\/85 {
-    color: rgb(var(--fg-muted)) !important;
-  }
-
-  /* Ensure headings with green-700 are full brightness in dark mode */
-  .dark h1.text-green-700,
-  .dark h2.text-green-700,
-  .dark h3.text-green-700,
-  .dark .font-bold.text-green-700,
-  .dark .font-semibold.text-green-700 {
-    color: rgb(var(--fg-default)) !important;
-  }
-
-  /* Fix border-green-600 in dark mode */
-  .dark .border-green-600 {
-    border-color: rgb(var(--fg-muted)) !important;
-  }
-
-  /* Fix bg-green-400 in dark mode */
-  .dark .bg-green-400 {
-    background-color: rgb(var(--brand-800)) !important;
-  }
-
-  .dark .text-black {
-    color: rgb(var(--fg-default)) !important;
-  }
-
-  /* Streak badge in topbar — keep green tint visible but soften */
-  .dark .bg-green-400\/15 {
-    background-color: rgb(var(--bg-muted)) !important;
-  }
-
-  /* ========================================
-     ACTIVE SIDEBAR TAB — NOTEBOOK PAPER
-     (LIGHT MODE ONLY)
-     Mirrors the .card-base / .paper-card paper aesthetic so the
-     active menu tab reads as a small paper card and stands out.
-     Dark mode is fully reset at the bottom and stays untouched.
-     ======================================== */
-  .sidebar-paper-active {
-    background-color: #faf8f3;
-    box-shadow:
-      /* Paper border via inset shadow (keeps content aligned) */
-      inset 0 0 0 2px #e8e0d0,
-      /* Elevation, matching card-base */
-      0 2px 4px rgba(85, 75, 60, 0.05),
-      0 8px 16px -2px rgba(85, 75, 60, 0.08);
-  }
-
-  /* Notebook ruled grid (vertical + horizontal), same as cards */
-  .sidebar-paper-active::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    background-image:
-      /* Vertical ruled lines */
-      linear-gradient(to right, #ece7db 1px, transparent 1px),
-      /* Horizontal ruled lines */
-      linear-gradient(to bottom, #ece7db 1px, transparent 1px);
-    background-size:
-      32px 100%,
-      100% 32px;
-    background-position:
-      0 8px,
-      0 8px;
-    pointer-events: none;
-    z-index: 0;
-  }
-
-  /* Float the tab content above the ruled lines */
-  .sidebar-paper-active>* {
-    position: relative;
-    z-index: 1;
-  }
-
-  /* Dark mode keeps its original look — remove paper and grid, but
-     restore the standard active highlight tint (matches bg-brand-500/10).
-     On the desktop sidebar this is still overridden by its dark:bg-bg-muted/20
-     utility, so desktop dark mode is unchanged. */
-  .dark .sidebar-paper-active {
-    background-color: rgb(var(--brand-500) / 0.1);
-    box-shadow: none;
-  }
-
-  .dark .sidebar-paper-active::before {
-    display: none;
+  /* Vertical rhythm between major page sections */
+  .section-gap {
+    @apply space-y-6;
   }
 }
 
-/* Imported Fonts */
 @layer utilities {
+
+  /* Neutral native-control accent (checkbox / range thumbs) */
+  .accent-ink {
+    accent-color: rgb(var(--fg-default));
+  }
+
+  .font-sans {
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+
+  /* `font-display` is the large display heading face (Arbutus). */
+  .font-display {
+    font-family: "Arbutus", cursive;
+  }
+
   .font-brand {
     font-family: "Risque", cursive;
   }
@@ -665,9 +625,13 @@
   .font-titles {
     font-family: "Arbutus", cursive;
   }
+
+  .font-mono {
+    font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  }
 }
 
-/* Reduced motion */
+/* Reduced motion (system preference OR the in-app setting) */
 @media (prefers-reduced-motion: reduce) {
 
   *,
@@ -678,8 +642,21 @@
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+
+  .marquee__group {
+    animation: none !important;
+  }
 }
 
-html {
-  scrollbar-gutter: stable;
+html[data-reduced-motion="true"] *,
+html[data-reduced-motion="true"] *::before,
+html[data-reduced-motion="true"] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
+
+html[data-reduced-motion="true"] .marquee__group {
+  animation: none !important;
 }

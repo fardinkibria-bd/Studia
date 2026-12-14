@@ -127,7 +127,7 @@ export function PlayfulStrike({
             initial={false}
             animate={getPathAnimate(checked)}
             transition={getPathTransition(checked, reducedMotion)}
-            className="stroke-red-500 dark:stroke-red-400"
+            className="stroke-fg-muted dark:stroke-fg-subtle"
           />
         </motion.svg>
       </div>
@@ -196,7 +196,7 @@ function PlayfulTodoRow({
         "group flex items-start gap-3",
         dividers
           ? "py-5"
-          : "rounded-xl bg-bg-base dark:bg-bg-surface border border-bg-surface hover:border-green-500 transition-colors p-4",
+          : "rounded-xl bg-bg-base dark:bg-bg-surface border border-border-default hover:border-border-strong transition-colors p-4",
         className,
       )}
     >
@@ -221,12 +221,12 @@ function PlayfulTodoRow({
             htmlFor={id}
             className="flex-1 min-w-0"
             textClassName={cn(
-              "text-sm text-brand-600/85 font-medium",
+              "text-sm text-fg font-medium",
               item.checked === true
-                ? "text-brand-600/85"
+                ? "text-fg-muted"
                 : item.checked === "indeterminate"
-                  ? "text-accent"
-                  : "text-brand-600/85",
+                  ? "text-fg"
+                  : "text-fg",
               item.labelClassName,
             )}
           >

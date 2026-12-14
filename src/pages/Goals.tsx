@@ -17,7 +17,7 @@ import {
 import { useStore, uid } from "@/store/StoreContext";
 import { useToast } from "@/store/ToastContext";
 import { useTheme } from "@/store/ThemeContext";
-import { Card } from "@/components/ui/Card";
+import { Card, PageHeader } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
 import { Modal } from "@/components/ui/Modal";
 import { Input, Select, Textarea } from "@/components/ui/Input";
@@ -109,31 +109,27 @@ export default function Goals() {
 
   return (
     <div className="p-4 lg:p-6 space-y-6 max-w-7xl mx-auto">
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-        <div>
-          <h2 className="text-2xl lg:text-3xl font-title font-bold tracking-tight">
-            Goals & Achievements
-          </h2>
-          <p className="text-bg-surface text-sm mt-1">
-            Set targets, build streaks, unlock milestones.
-          </p>
-        </div>
-        <Button onClick={openAdd}>
-          <Plus className="w-4 h-4" /> New Goal
-        </Button>
-      </div>
+      <PageHeader
+        title="Goals & achievements"
+        description="Set targets, build streaks, and unlock milestones."
+        actions={
+          <Button onClick={openAdd}>
+            <Plus className="w-4 h-4" /> New goal
+          </Button>
+        }
+      />
 
       {/* Overall progress + streak */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
         <Card className="flex flex-col items-center">
           <div className="p-5 flex flex-col items-center">
-            <p className="text-sm text-bg-surface mb-3">Overall Goal Progress</p>
+            <p className="text-sm text-fg-muted mb-3">Overall goal progress</p>
             <CircularProgress
               value={overallProgress}
               size={140}
               label={`${overallProgress}%`}
             />
-            <p className="text-xs text-bg-surface mt-3">
+            <p className="text-xs text-fg-muted mt-3 tabular-nums">
               {completed.length} of {data.goals.length} goals completed
             </p>
           </div>
@@ -141,19 +137,21 @@ export default function Goals() {
         <Card>
           <div className="p-5 flex flex-col items-center justify-center h-auto">
             <Flame className="w-10 h-10 text-warning mb-3" />
-            <p className="text-3xl font-bold">{activeStreak(data.streak)}</p>
-            <p className="text-sm text-bg-surface">day streak</p>
-            <p className="text-xs text-info mt-2">Keep it going!</p>
+            <p className="font-display text-3xl font-medium tabular-nums">
+              {activeStreak(data.streak)}
+            </p>
+            <p className="text-sm text-fg-muted">day streak</p>
+            <p className="text-xs text-fg-subtle mt-2">Keep it going</p>
           </div>
         </Card>
         <Card>
           <div className="p-5 flex flex-col items-center justify-center h-auto">
             <Award className="w-10 h-10 text-accent-500 mb-3" />
-            <p className="text-3xl font-bold">
+            <p className="font-display text-3xl font-medium tabular-nums">
               {data.achievements.filter((a) => a.unlocked).length}
             </p>
-            <p className="text-sm text-bg-surface">achievements unlocked</p>
-            <p className="text-xs text-bg-surface mt-2">
+            <p className="text-sm text-fg-muted">achievements unlocked</p>
+            <p className="text-xs text-fg-subtle mt-2">
               out of {data.achievements.length}
             </p>
           </div>
@@ -162,7 +160,9 @@ export default function Goals() {
 
       {/* Active goals */}
       <div>
-        <h3 className="font-titles mb-3 text-purple-600">Active Goals</h3>
+        <h3 className="font-display text-lg font-medium text-fg mb-3">
+          Active goals
+        </h3>
         {active.length === 0 ? (
           <Card>
             <div className="p-5">
@@ -172,7 +172,7 @@ export default function Goals() {
                 description="Set your first goal to start tracking progress."
                 action={
                   <Button onClick={openAdd}>
-                    <Plus className="w-4 h-4" /> New Goal
+                    <Plus className="w-4 h-4" /> New goal
                   </Button>
                 }
               />
@@ -194,8 +194,8 @@ export default function Goals() {
                     <div className="p-5">
                       <div className="flex items-start justify-between mb-3">
                         <div className="flex-1 min-w-0">
-                          <p className="font-medium text-bg-surface">{g.title}</p>
-                          <p className="text-xs text-bg-surface mt-0.5">
+                          <p className="font-medium text-fg">{g.title}</p>
+                          <p className="text-xs text-fg-muted mt-0.5">
                             {g.description}
                           </p>
                         </div>
@@ -205,27 +205,29 @@ export default function Goals() {
                               setEditing({ ...g });
                               setModalOpen(true);
                             }}
-                            className="p-1.5 rounded-lg hover:bg-brand-500/85 text-brand-500/85 hover:text-fg"
+                            aria-label={`Edit ${g.title}`}
+                            className="p-1.5 rounded-[7px] text-brand-500 hover:text-fg hover:bg-brand-500/85 transition-colors"
                           >
                             <Pencil className="w-3.5 h-3.5" />
                           </button>
                           <button
                             onClick={() => deleteGoal(g.id)}
-                            className="p-1.5 rounded-lg hover:bg-danger/10 text-warning hover:text-danger"
+                            aria-label={`Delete ${g.title}`}
+                            className="p-1.5 rounded-[7px] text-warning hover:text-danger hover:bg-danger/10 transition-colors"
                           >
                             <Trash2 className="w-3.5 h-3.5" />
                           </button>
                         </div>
                       </div>
                       <div className="flex items-center justify-between mb-2">
-                        <span className="text-2xl font-bold">
+                        <span className="font-display text-2xl font-medium text-fg tabular-nums">
                           {g.current}
-                          <span className="text-sm text-black font-normal">
+                          <span className="text-sm text-fg-muted">
                             {" "}
                             / {g.target} {g.unit}
                           </span>
                         </span>
-                        <span className="text-sm text-black font-medium">
+                        <span className="text-sm text-fg-muted font-medium tabular-nums">
                           {Math.round(pct)}%
                         </span>
                       </div>
@@ -248,7 +250,8 @@ export default function Goals() {
                         </Badge>
                         <button
                           onClick={() => toggleComplete(g.id)}
-                          className="w-7 h-7 rounded-lg bg-success/10 hover:bg-success/20 text-success flex items-center justify-center"
+                          aria-label={`Mark ${g.title} as completed`}
+                          className="w-7 h-7 rounded-[7px] border border-border-default hover:border-border-strong text-fg-muted hover:text-fg flex items-center justify-center transition-colors"
                         >
                           <CheckCircle2 className="w-4 h-4" />
                         </button>
@@ -265,15 +268,17 @@ export default function Goals() {
       {/* Completed goals */}
       {completed.length > 0 && (
         <div>
-          <h3 className="font-titles mb-3 text-purple-600">Completed Goals</h3>
+          <h3 className="font-display text-lg font-medium text-fg mb-3">
+            Completed goals
+          </h3>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
             {completed.map((g) => (
               <Card key={g.id}>
                 <div className="p-4 flex items-center gap-3">
                   <CheckCircle2 className="w-5 h-5 text-success shrink-0" />
                   <div className="flex-1 min-w-0">
-                    <p className="text-sm text-bg-surface font-medium truncate">{g.title}</p>
-                    <p className="text-xs text-info">
+                    <p className="text-sm text-fg font-medium truncate">{g.title}</p>
+                    <p className="text-xs text-fg-muted">
                       {g.target} {g.unit} · {formatDate(g.deadline)}
                     </p>
                   </div>
@@ -286,7 +291,9 @@ export default function Goals() {
 
       {/* Achievements */}
       <div>
-        <h3 className="font-titles mb-3 text-purple-600">Achievements</h3>
+        <h3 className="font-display text-lg font-medium text-fg mb-3">
+          Achievements
+        </h3>
         <Card>
           <div className="p-5">
             {data.achievements.length === 0 ? (
@@ -307,7 +314,7 @@ export default function Goals() {
                       }
                       animate={{ opacity: 1, scale: 1 }}
                       transition={{ delay: i * 0.04 }}
-                      className={`flex flex-col items-center text-center p-4 rounded-xl border ${a.unlocked ? "bg-accent-500/5 border-accent-500/20" : "bg-bg-muted/30 border-border-default opacity-50"}`}
+                      className={`flex flex-col items-center text-center p-4 rounded-[10px] border transition-colors ${a.unlocked ? "bg-bg-elevated border-border-strong" : "bg-bg-muted/30 border-border-default opacity-50"}`}
                     >
                       <div
                         className={`w-12 h-12 rounded-xl flex items-center justify-center mb-2 ${a.unlocked ? "bg-accent-500/10" : "bg-bg-muted"}`}
@@ -316,7 +323,7 @@ export default function Goals() {
                           className={`w-6 h-6 ${a.unlocked ? "text-accent-500" : "text-fg-subtle"}`}
                         />
                       </div>
-                      <p className="text-xs font-medium">{a.title}</p>
+                      <p className="text-xs font-medium text-fg">{a.title}</p>
                       <p className="text-[10px] text-fg-subtle mt-0.5">
                         {a.description}
                       </p>

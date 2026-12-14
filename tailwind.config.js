@@ -5,6 +5,7 @@ export default {
   theme: {
     extend: {
       colors: {
+        ink: "rgb(var(--fg-default) / <alpha-value>)",
         bg: {
           base: "rgb(var(--bg-base, var(--bg_base)) / <alpha-value>)",
           surface: "rgb(var(--bg-surface) / <alpha-value>)",
@@ -44,28 +45,30 @@ export default {
         info: "rgb(var(--info) / <alpha-value>)",
       },
       fontFamily: {
-        sans: ["Inter", "system-ui", "sans-serif"],
-        display: ["Inter", "system-ui", "sans-serif"],
-        mono: ['"JetBrains Mono"', "monospace"],
+        sans: ["Inter", "system-ui", "-apple-system", "Segoe UI", "sans-serif"],
+        display: ["Lora", "Georgia", "Times New Roman", "serif"],
+        mono: ['"JetBrains Mono"', "ui-monospace", "monospace"],
       },
       borderRadius: {
         xl: "0.875rem",
         "2xl": "1.25rem",
-        "3xl": "1.75rem",
+        "3xl": "2rem",
       },
       boxShadow: {
-        soft: "0 1px 2px 0 rgba(0,0,0,0.04), 0 1px 1px 0 rgba(0,0,0,0.03)",
-        card: "0 2px 8px -2px rgba(0,0,0,0.06), 0 4px 16px -4px rgba(0,0,0,0.05)",
-        float:
-          "0 8px 32px -8px rgba(0,0,0,0.12), 0 2px 8px -2px rgba(0,0,0,0.06)",
-        glow: "0 0 0 1px rgb(var(--brand-500) / 0.1), 0 4px 24px -4px rgb(var(--brand-500) / 0.25)",
-      },
-      backdropBlur: {
-        xs: "2px",
+        soft: "0 1px 2px 0 rgba(17, 17, 20, 0.06)",
+        card: "none",
+        float: "0 12px 32px -12px rgba(17, 17, 20, 0.18)",
+        glow: "none",
+        btn: "0 6px 16px rgba(17, 17, 20, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.12)",
       },
       transitionTimingFunction: {
-        smooth: "cubic-bezier(0.4, 0, 0.2, 1)",
+        smooth: "cubic-bezier(0.16, 1, 0.3, 1)",
         bounce: "cubic-bezier(0.34, 1.56, 0.64, 1)",
+      },
+      transitionDuration: {
+        150: "150ms",
+        250: "250ms",
+        400: "400ms",
       },
       keyframes: {
         "fade-in": {
@@ -73,23 +76,37 @@ export default {
           to: { opacity: "1" },
         },
         "slide-up": {
-          from: { opacity: "0", transform: "translateY(8px)" },
+          from: { opacity: "0", transform: "translateY(16px)" },
           to: { opacity: "1", transform: "translateY(0)" },
         },
         shimmer: {
           "100%": { transform: "translateX(100%)" },
+        },
+        marquee: {
+          from: { transform: "translateX(0)" },
+          to: { transform: "translateX(-50%)" },
         },
         "pulse-ring": {
           "0%": { transform: "scale(0.95)", opacity: "0.7" },
           "70%": { transform: "scale(1.1)", opacity: "0" },
           "100%": { transform: "scale(0.95)", opacity: "0" },
         },
+        "marquee-scroll": {
+          from: { transform: "translateX(0)" },
+          to: { transform: "translateX(-50%)" },
+        },
+        "soft-pulse": {
+          "0%, 100%": { opacity: "1" },
+          "50%": { opacity: "0.55" },
+        },
       },
       animation: {
-        "fade-in": "fade-in 0.3s ease-out",
-        "slide-up": "slide-up 0.4s cubic-bezier(0.4,0,0.2,1)",
-        shimmer: "shimmer 1.8s infinite",
-        "pulse-ring": "pulse-ring 2.4s cubic-bezier(0.4,0,0.6,1) infinite",
+        "fade-in": "fade-in 300ms cubic-bezier(0.16, 1, 0.3, 1)",
+        "slide-up": "slide-up 400ms cubic-bezier(0.16, 1, 0.3, 1)",
+        shimmer: "shimmer 1.6s infinite",
+        "marquee-scroll": "marquee-scroll 40s linear infinite",
+        "pulse-ring": "pulse-ring 2.4s cubic-bezier(0.4, 0, 0.6, 1) infinite",
+        "soft-pulse": "soft-pulse 2.4s ease-in-out infinite",
       },
     },
   },

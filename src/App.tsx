@@ -172,10 +172,10 @@ function AppShell() {
           <AnimatePresence mode="wait">
             <motion.div
               key={page}
-              initial={reducedMotion || loading ? false : { opacity: 0, y: 8 }}
+              initial={reducedMotion || loading ? false : { opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
-              exit={reducedMotion ? { opacity: 0 } : { opacity: 0, y: -8 }}
-              transition={{ duration: 0.25, ease: [0.4, 0, 0.2, 1] }}
+              exit={reducedMotion ? { opacity: 0 } : { opacity: 0, y: -6 }}
+              transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
             >
               <Suspense fallback={<PageLoader />}>
                 <CurrentPage onNavigate={navigate} />

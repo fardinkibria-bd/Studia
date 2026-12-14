@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
 import {
-  Moon,
-  Sun,
+  // Moon,
+  // Sun,
   Timer,
   RotateCcw,
   Download,
@@ -11,13 +11,13 @@ import {
   Trash2,
   Pencil,
   BookOpen,
-  Palette,
+  // Palette,
   Monitor,
 } from "lucide-react";
 import { normalizeAppData, useStore, uid } from "@/store/StoreContext";
 import { useTheme } from "@/store/ThemeContext";
 import { useToast } from "@/store/ToastContext";
-import { Card } from "@/components/ui/Card";
+import { Card, CardHeaderRow, PageHeader } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
 import { Modal } from "@/components/ui/Modal";
 import { Input } from "@/components/ui/Input";
@@ -100,49 +100,45 @@ export default function Settings() {
 
   return (
     <div className="p-4 lg:p-6 space-y-6 max-w-4xl mx-auto">
-      <div>
-        <h2 className="text-2xl lg:text-3xl font-title font-bold tracking-tight">
-          Settings
-        </h2>
-        <p className="text-bg-surface text-sm mt-1">
-          Customize your Studia experience.
-        </p>
-      </div>
+      <PageHeader
+        title="Settings"
+        description="Customize your Studia experience."
+      />
 
       {/* Appearance */}
       <Card>
-        <div className="p-5 border-b border-border-default flex items-center gap-2">
-          <Palette className="w-4 h-4 text-brand-500" />
-          <h3 className="font-titles text-bg-surface">Appearance</h3>
-        </div>
+        {/* <CardHeaderRow
+          icon={<Palette className="w-4 h-4 text-brand-500" />}
+          title="Appearance"
+        /> */}
         <div className="p-5 space-y-5">
-          <div>
-            <p className="text-sm text-black font-medium mb-3">Theme</p>
+          {/* <div>
+            <p className="text-sm text-fg font-medium mb-3">Theme</p>
             <div className="grid grid-cols-2 gap-3">
               <button
                 onClick={() => setTheme("light")}
-                className={`p-4 rounded-xl border-2 transition-all ${theme === "light" ? "border-brand-500 bg-brand-500/5" : "border-border-default hover:border-border-strong"}`}
+                aria-pressed={theme === "light"}
+                className={`p-4 rounded-[12px] border text-left transition-colors ${theme === "light" ? "border-fg bg-bg-elevated" : "border-border-default hover:border-border-strong"}`}
               >
                 <Sun className="w-5 h-5 text-warning mb-2" />
-                <p className="text-sm font-medium">Light</p>
-                <p className="text-xs text-bg-surface">Bright and clean</p>
+                <p className="text-sm font-medium text-fg">Light</p>
+                <p className="text-xs text-fg-muted">Bright and clean</p>
               </button>
               <button
                 onClick={() => setTheme("dark")}
-                className={`p-4 rounded-xl border-2 transition-all ${theme === "dark" ? "border-brand-500 bg-brand-500/5" : "border-border-default hover:border-border-strong"}`}
+                aria-pressed={theme === "dark"}
+                className={`p-4 rounded-[12px] border text-left transition-colors ${theme === "dark" ? "border-fg bg-bg-elevated" : "border-border-default hover:border-border-strong"}`}
               >
                 <Moon className="w-5 h-5 text-info mb-2" />
-                <p className="text-sm font-medium">Dark</p>
-                <p className="text-xs text-bg-surface">Deep and focused</p>
+                <p className="text-sm font-medium text-fg">Dark</p>
+                <p className="text-xs text-fg-muted">Deep and focused</p>
               </button>
             </div>
-          </div>
-          <div className="flex items-center justify-between">
+          </div> */}
+          <div className="flex items-center justify-between gap-4">
             <div>
-              <p className="text-sm text-brand-500 font-titles">
-                Reduced motion
-              </p>
-              <p className="text-xs text-fg-subtle">
+              <p className="text-sm text-fg font-medium">Reduced motion</p>
+              <p className="text-xs text-fg-muted">
                 Minimize animations for accessibility
               </p>
             </div>
@@ -152,10 +148,10 @@ export default function Settings() {
               role="switch"
               aria-checked={reducedMotion}
               aria-label="Reduced motion"
-              className={`w-12 h-7 rounded-full transition-colors relative ${reducedMotion ? "bg-brand-500" : "bg-bg-muted"}`}
+              className={`w-12 h-7 rounded-full transition-colors relative shrink-0 ${reducedMotion ? "bg-ink" : "bg-bg-muted border border-border-default"}`}
             >
               <motion.div
-                className="absolute top-1 w-5 h-5 rounded-full bg-white shadow"
+                className="absolute top-1 w-5 h-5 rounded-full bg-bg-elevated shadow-sm"
                 animate={{ left: reducedMotion ? 24 : 4 }}
                 transition={{ type: "spring", stiffness: 500, damping: 30 }}
               />
@@ -166,10 +162,10 @@ export default function Settings() {
 
       {/* Focus settings */}
       <Card>
-        <div className="p-5 border-b border-border-default flex items-center gap-2">
-          <Timer className="w-4 h-4 text-brand-500" />
-          <h3 className="font-titles text-bg-surface">Focus Timer</h3>
-        </div>
+        <CardHeaderRow
+          icon={<Timer className="w-4 h-4 text-brand-500" />}
+          title="Focus timer"
+        />
         <div className="p-5 grid grid-cols-3 gap-4">
           <div>
             <label
@@ -242,7 +238,9 @@ export default function Settings() {
         <div className="p-5 border-b border-border-default flex items-center justify-between">
           <div className="flex items-center gap-2">
             <BookOpen className="w-4 h-4 text-brand-500" />
-            <h3 className="font-titles text-bg-surface">Subjects</h3>
+            <h3 className="font-display text-base font-medium text-fg">
+              Subjects
+            </h3>
           </div>
           <Button
             size="sm"
@@ -263,10 +261,8 @@ export default function Settings() {
           {data.subjects.length === 0 ? (
             <div className="flex flex-col items-center justify-center text-center py-8 px-4">
               <BookOpen className="w-8 h-8 text-fg-subtle mb-3" />
-              <p className="text-sm font-medium text-bg-surface">
-                No subjects yet
-              </p>
-              <p className="text-xs text-bg-surface mt-1 max-w-xs">
+              <p className="text-sm font-medium text-fg">No subjects yet</p>
+              <p className="text-xs text-fg-muted mt-1 max-w-xs">
                 Add subjects to organize your homework, revisions, and sessions.
               </p>
               <Button
@@ -282,7 +278,7 @@ export default function Settings() {
                   setSubjectModal(true);
                 }}
               >
-                <Plus className="w-4 h-4" /> Add Subject
+                <Plus className="w-4 h-4" /> Add subject
               </Button>
             </div>
           ) : (
@@ -290,7 +286,7 @@ export default function Settings() {
               {data.subjects.map((s) => (
                 <div
                   key={s.id}
-                  className="group flex items-center gap-3 p-3 rounded-xl border border-bg-surface"
+                  className="group flex items-center gap-3 p-3 rounded-[10px] border border-border-default hover:border-border-strong transition-colors"
                 >
                   <span
                     className="w-4 h-4 rounded-full shrink-0"
@@ -300,11 +296,11 @@ export default function Settings() {
                     }}
                   />
                   <div className="flex-1 min-w-0">
-                    <p className="text-sm text-purple-500 font-medium truncate">
+                    <p className="text-sm text-fg font-medium truncate">
                       {s.name}
                     </p>
                     {s.teacher && (
-                      <p className="text-xs text-black truncate">{s.teacher}</p>
+                      <p className="text-xs text-fg-muted truncate">{s.teacher}</p>
                     )}
                   </div>
                   <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition-opacity">
@@ -315,7 +311,7 @@ export default function Settings() {
                         setEditingSubject({ ...s });
                         setSubjectModal(true);
                       }}
-                      className="p-1.5 rounded-lg hover:bg-brand-500/85 text-brand-500/85 hover:text-fg"
+                      className="p-1.5 rounded-[7px] text-brand-500 hover:text-fg hover:bg-brand-500/85 transition-colors"
                     >
                       <Pencil className="w-3.5 h-3.5" />
                     </button>
@@ -323,7 +319,7 @@ export default function Settings() {
                       type="button"
                       aria-label={`Delete ${s.name}`}
                       onClick={() => deleteSubject(s.id)}
-                      className="p-1.5 rounded-lg hover:bg-danger/10 text-warning hover:text-danger"
+                      className="p-1.5 rounded-[7px] text-warning hover:text-danger hover:bg-danger/10 transition-colors"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                     </button>
@@ -339,12 +335,13 @@ export default function Settings() {
       <Card>
         <div className="p-5 border-b border-border-default flex items-center gap-2">
           <Monitor className="w-4 h-4 text-brand-500" />
-          <h3 className="font-titles text-bg-surface">Data Management</h3>
+          <h3 className="font-display text-base font-medium text-fg">
+            Data management
+          </h3>
           <div className="hidden sm:flex flex-wrap gap-5 ml-auto">
             <Button
               variant="secondary"
               onClick={exportData}
-              className="hover:bg-brand-500 hover:text-white"
             >
               <Download className="w-4 h-4" /> Export backup
             </Button>
@@ -353,7 +350,6 @@ export default function Settings() {
               onClick={() =>
                 document.getElementById("studia-backup-file")?.click()
               }
-              className="hover:bg-brand-500 hover:text-white"
             >
               <Upload className="w-4 h-4" /> Import backup
             </Button>
@@ -374,7 +370,6 @@ export default function Settings() {
           <Button
             variant="secondary"
             onClick={exportData}
-            className="hover:bg-brand-500 hover:text-white"
           >
             <Download className="w-4 h-4" /> Export backup
           </Button>
@@ -383,7 +378,6 @@ export default function Settings() {
             onClick={() =>
               document.getElementById("studia-backup-file")?.click()
             }
-            className="hover:bg-brand-500 hover:text-white"
           >
             <Upload className="w-4 h-4" /> Import backup
           </Button>
@@ -400,10 +394,10 @@ export default function Settings() {
           />
         </div>
         <div className="p-5">
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 p-4 rounded-xl bg-danger/5 border border-danger/20">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 p-4 rounded-[12px] bg-danger/5 border border-danger/20">
             <div>
               <p className="text-sm text-danger font-medium">Reset all data</p>
-              <p className="text-xs text-black mt-0.5">
+              <p className="text-xs text-fg-muted mt-0.5">
                 This will permanently delete all your data. This cannot be
                 undone.
               </p>
@@ -485,20 +479,20 @@ function SubjectModal({
           placeholder="e.g. Dr. Chen"
         />
         <div>
-          <label className="text-sm font-medium text-bg-muted dark:text-fg-muted block mb-2">
+          <span className="text-xs font-medium text-fg-muted block mb-2">
             Color
-          </label>
-          <div className="flex flex-wrap gap-2">
+          </span>
+          <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Subject color">
             {SUBJECT_COLORS.map((c) => (
               <button
                 key={c}
+                type="button"
+                role="radio"
+                aria-checked={form.color === c}
+                aria-label={`Color ${c}`}
                 onClick={() => setForm({ ...form, color: c })}
-                className={`w-9 h-9 rounded-lg transition-transform ${form.color === c ? "ring-2 ring-offset-2 ring-offset-bg-surface scale-110" : ""}`}
-                style={{
-                  backgroundColor: c,
-                  boxShadow:
-                    form.color === c ? `0 0 0 2px ${c}` : `0 0 8px ${c}40`,
-                }}
+                className={`w-9 h-9 rounded-[9px] border border-border-default transition-transform duration-150 ${form.color === c ? "ring-2 ring-fg ring-offset-2 ring-offset-bg-elevated scale-110" : "hover:scale-105"}`}
+                style={{ backgroundColor: c }}
               />
             ))}
           </div>

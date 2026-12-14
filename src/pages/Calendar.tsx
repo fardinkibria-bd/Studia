@@ -14,7 +14,8 @@ import {
 import { useStore, uid } from "@/store/StoreContext";
 import { useToast } from "@/store/ToastContext";
 import { useTheme } from "@/store/ThemeContext";
-import { Card } from "@/components/ui/Card";
+import { Card, PageHeader } from "@/components/ui/Card";
+import { Segmented } from "@/components/ui/Segmented";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Modal } from "@/components/ui/Modal";
@@ -111,12 +112,14 @@ export default function Calendar() {
 
   const eventsForDate = (iso: string) => events.filter((e) => e.date === iso);
 
+  // Event type accents stay inside the closed status palette: exam red,
+  // homework gold, revision green, session blue, plus ink for custom events.
   const typeColor: Record<CalEvent["type"], string> = {
     homework: "rgb(var(--info))",
     exam: "rgb(var(--danger))",
-    revision: "rgb(var(--accent-500))",
-    session: "rgb(var(--brand-500))",
-    custom: "rgb(var(--success))",
+    revision: "rgb(var(--success))",
+    session: "rgb(var(--warning))",
+    custom: "rgb(var(--fg-default))",
   };
 
   const typeLabel: Record<CalEvent["type"], string> = {
@@ -263,42 +266,39 @@ export default function Calendar() {
 
   return (
     <div className="p-4 lg:p-6 space-y-6 max-w-7xl mx-auto">
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-        <div>
-          <h2 className="text-2xl lg:text-3xl font-title font-bold tracking-tight">
-            Calendar
-          </h2>
-          <p className="text-bg-surface text-sm mt-1">
-            All your deadlines and sessions in one view.
-          </p>
-        </div>
-        <div className="flex items-center gap-2">
-          <div className="inline-flex p-1 border border-bg-surface rounded-xl gap-1 dark:border-border-default">
-            {(["month", "week", "day"] as View[]).map((v) => (
-              <button
-                key={v}
-                onClick={() => setView(v)}
-                className={`px-3 py-1.5 text-sm font-medium rounded-lg capitalize transition-colors ${view === v ? "bg-brand-500 text-white shadow-soft" : "text-bg-surface dark:text-fg-subtle hover:text-green-600 dark:hover:text-brand-400"}`}
-              >
-                {v}
-              </button>
-            ))}
-          </div>
-          <Button size="sm" onClick={() => openAddEvent()}>
-            <Plus className="w-4 h-4" /> Add Event
-          </Button>
-        </div>
-      </div>
+      <PageHeader
+        title="Calendar"
+        description="All your deadlines and sessions in one view."
+        actions={
+          <>
+            <Segmented
+              ariaLabel="Calendar view"
+              value={view}
+              onChange={(v) => setView(v)}
+              className="hidden sm:inline-flex"
+              options={[
+                { value: "month", label: "Month" },
+                { value: "week", label: "Week" },
+                { value: "day", label: "Day" },
+              ]}
+            />
+            <Button size="sm" onClick={() => openAddEvent()}>
+              <Plus className="w-4 h-4" /> Add event
+            </Button>
+          </>
+        }
+      />
 
       <Card>
-        <div className="p-5 border-b border-border-default flex items-center justify-between sticky top-0 z-10 bg-bg-surface/95 dark:bg-bg-elevated/95 backdrop-blur-sm">
-          <h3 className="font-titles text-purple-500 dark:text-brand-400">
+        <div className="p-5 border-b border-border-default flex items-center justify-between sticky top-0 z-10 bg-bg-surface/95 backdrop-blur-sm">
+          <h3 className="font-display text-base font-medium text-fg">
             {headerLabel}
           </h3>
           <div className="flex items-center gap-1">
             <button
               onClick={() => navigate(-1)}
-              className="w-8 h-8 rounded-lg hover:bg-bg-muted flex items-center justify-center text-brand-600/85 hover:text-fg"
+              aria-label="Previous period"
+              className="w-8 h-8 rounded-[9px] hover:bg-bg-muted flex items-center justify-center text-fg-muted hover:text-fg transition-colors"
             >
               <ChevronLeft className="w-4 h-4" />
             </button>
@@ -307,13 +307,14 @@ export default function Calendar() {
                 setCursor(new Date());
                 setSelectedDate(todayStr);
               }}
-              className="px-3 h-8 rounded-lg text-xs font-medium hover:bg-bg-muted text-brand-600/85 hover:text-fg"
+              className="px-3 h-8 rounded-[9px] text-xs font-medium hover:bg-bg-muted text-fg-muted hover:text-fg transition-colors"
             >
               Today
             </button>
             <button
               onClick={() => navigate(1)}
-              className="w-8 h-8 rounded-lg hover:bg-bg-muted flex items-center justify-center text-brand-600/85 hover:text-fg"
+              aria-label="Next period"
+              className="w-8 h-8 rounded-[9px] hover:bg-bg-muted flex items-center justify-center text-fg-muted hover:text-fg transition-colors"
             >
               <ChevronRight className="w-4 h-4" />
             </button>
@@ -321,7 +322,7 @@ export default function Calendar() {
         </div>
 
         {/* Legend */}
-        <div className="flex flex-wrap gap-3 text-xs text-bg-surface justify-center py-2 border-b border-border-default">
+        <div className="flex flex-wrap gap-3 text-xs text-fg-muted justify-center py-2 border-b border-border-default">
           {(Object.keys(typeColor) as CalEvent["type"][]).map((t) => (
             <span key={t} className="flex items-center gap-1.5">
               <span
@@ -340,7 +341,7 @@ export default function Calendar() {
               {DAYS.map((d) => (
                 <div
                   key={d}
-                  className="text-center text-xs font-medium text-green-500/85 py-1"
+                  className="text-center text-xs font-medium text-fg-subtle py-1"
                 >
                   {d}
                 </div>
@@ -358,14 +359,15 @@ export default function Calendar() {
                       selectDate(day.iso);
                       setView("day");
                     }}
-                    className={`min-h-[60px] sm:min-h-[90px] p-1.5 sm:p-2 rounded-lg border text-left transition-colors ${
+                    aria-pressed={isSelected}
+                    className={`min-h-[60px] sm:min-h-[90px] p-1.5 sm:p-2 rounded-[10px] border text-left transition-colors ${
                       day.current
-                        ? "border-1 border-bg-surface hover:border-brand-500"
+                        ? "border-border-default hover:border-border-strong"
                         : "bg-bg-muted/30 border-transparent"
-                    } ${isToday ? "ring-2 ring-green-500/85" : ""} ${isSelected ? "ring-2 ring-brand-600/85" : ""}`}
+                    } ${isToday ? "ring-2 ring-fg/30" : ""} ${isSelected ? "ring-2 ring-fg" : ""}`}
                   >
                     <span
-                      className={`text-xs sm:text-sm ${isToday ? "font-bold text-accent-500" : isSelected ? "font-bold text-brand-500" : day.current ? "text-bg-surface" : "text-fg"}`}
+                      className={`text-xs sm:text-sm tabular-nums ${isToday || isSelected ? "font-semibold text-fg" : day.current ? "text-fg-muted" : "text-fg"}`}
                     >
                       {day.date.getDate()}
                     </span>
@@ -376,7 +378,7 @@ export default function Calendar() {
                             className="w-1.5 h-1.5 rounded-full shrink-0"
                             style={{ backgroundColor: typeColor[e.type] }}
                           />
-                          <span className="text-[10px] sm:text-xs text-black truncate hidden sm:block">
+                          <span className="text-[10px] sm:text-xs text-fg-muted truncate hidden sm:block">
                             {e.title}
                           </span>
                         </div>
@@ -405,14 +407,12 @@ export default function Calendar() {
                 return (
                   <div
                     key={i}
-                    className={`min-h-[200px] p-2 rounded-lg border ${isToday ? "ring-2 ring-brand-500 border-border-default" : isSelected ? "ring-2 ring-accent-500 border-border-default" : "border-bg-surface"}`}
+                    className={`min-h-[200px] p-2 rounded-[10px] border ${isToday ? "ring-2 ring-fg/30 border-border-default" : isSelected ? "ring-2 ring-fg border-border-default" : "border-border-default"}`}
                   >
                     <div className="text-center mb-2">
-                      <p className="text-sm font-title text-bg-surface">
-                        {DAYS[i]}
-                      </p>
+                      <p className="text-sm text-fg-muted">{DAYS[i]}</p>
                       <p
-                        className={`text-sm font-semibold ${isToday ? "text-brand-500" : isSelected ? "text-accent-500" : ""}`}
+                        className={`text-sm font-semibold tabular-nums ${isToday || isSelected ? "text-fg" : "text-fg-muted"}`}
                       >
                         {day.date.getDate()}
                       </p>
@@ -422,17 +422,17 @@ export default function Calendar() {
                         <button
                           key={e.id}
                           onClick={() => setSelectedEvent(e)}
-                          className="w-full text-left p-1.5 rounded-md text-xs hover:scale-[1.02] transition-transform"
-                          style={{ backgroundColor: `${typeColor[e.type]}20` }}
+                          className="w-full text-left p-1.5 rounded-[7px] text-xs transition-colors hover:brightness-95 dark:hover:brightness-125"
+                          style={{
+                            backgroundColor: `color-mix(in srgb, ${typeColor[e.type]} 12%, transparent)`,
+                            borderLeft: `2px solid ${typeColor[e.type]}`,
+                          }}
                         >
-                          <span
-                            className="block font-medium truncate"
-                            style={{ color: typeColor[e.type] }}
-                          >
+                          <span className="block font-medium truncate text-fg">
                             {e.title}
                           </span>
                           {e.time && (
-                            <span className="text-[10px] text-bg-surface">
+                            <span className="text-[10px] text-fg-muted">
                               {e.time}
                             </span>
                           )}
@@ -440,7 +440,7 @@ export default function Calendar() {
                       ))}
                       <button
                         onClick={() => openAddEvent(day.iso)}
-                        className="w-full text-left p-1.5 rounded-md text-xs text-purple-400 hover:text-info hover:border border-bg-surface transition-colors"
+                        className="w-full text-left p-1.5 rounded-[7px] text-xs text-fg-subtle hover:text-fg border border-transparent hover:border-border-default transition-colors"
                       >
                         + Add
                       </button>
@@ -456,24 +456,24 @@ export default function Calendar() {
         {view === "day" && (
           <div className="p-5">
             <div className="flex items-center justify-between mb-4">
-              <p className="text-sm font-title text-info">
+              <p className="font-display text-base text-fg">
                 {formatDateLong(selectedDate)}
               </p>
               <Button size="sm" onClick={() => openAddEvent(selectedDate)}>
-                <Plus className="w-4 h-4" /> Add Event
+                <Plus className="w-4 h-4" /> Add event
               </Button>
             </div>
             {selectedDateEvents.length === 0 ? (
               <div className="text-center py-12">
                 <CalendarRange className="w-10 h-10 text-fg-subtle mx-auto mb-3" />
-                <p className="text-sm text-bg-muted">No events on this day.</p>
+                <p className="text-sm text-fg-muted">No events on this day.</p>
                 <Button
                   variant="secondary"
                   size="sm"
                   className="mt-4"
                   onClick={() => openAddEvent(selectedDate)}
                 >
-                  <Plus className="w-4 h-4" /> Add Event
+                  <Plus className="w-4 h-4" /> Add event
                 </Button>
               </div>
             ) : (
@@ -485,33 +485,30 @@ export default function Calendar() {
                       key={e.id}
                       initial={reducedMotion ? false : { opacity: 0, x: -10 }}
                       animate={{ opacity: 1, x: 0 }}
-                      transition={{ delay: i * 0.04 }}
-                      className="w-full flex items-center gap-3 p-3 rounded-xl border border-bg-surface hover:border-green-500 transition-colors"
+                      transition={{ delay: reducedMotion ? 0 : i * 0.04 }}
+                      className="w-full flex items-center gap-3 p-3 rounded-[10px] border border-border-default hover:border-border-strong transition-colors"
                     >
                       <button
                         onClick={() => setSelectedEvent(e)}
                         className="flex-1 flex items-center gap-3 text-left min-w-0"
                       >
                         <div
-                          className="w-1.5 h-12 rounded-full shrink-0"
+                          className="w-1 h-12 rounded-full shrink-0"
                           style={{ backgroundColor: typeColor[e.type] }}
                         />
                         <div className="flex-1 min-w-0">
-                          <p className="text-sm font-medium truncate text-bg-surface">
+                          <p className="text-sm font-medium truncate text-fg">
                             {e.title}
                           </p>
                           <div className="flex items-center gap-2 mt-0.5">
                             <Badge variant="default" className="capitalize">
                               {typeLabel[e.type]}
                             </Badge>
-                            <SubjectPill
-                              subject={subject}
-                              className="text-xs text-purple-500"
-                            />
+                            <SubjectPill subject={subject} className="text-xs" />
                           </div>
                         </div>
                         {e.time && (
-                          <span className="text-sm text-brand-500 shrink-0">
+                          <span className="text-sm text-fg-muted shrink-0 tabular-nums">
                             {e.time}
                           </span>
                         )}
@@ -521,7 +518,8 @@ export default function Calendar() {
                           {e.type === "custom" && (
                             <button
                               onClick={() => openEditEvent(e)}
-                              className="p-1.5 rounded-lg hover:bg-bg-muted text-fg-subtle hover:text-fg"
+                              aria-label={`Edit ${e.title}`}
+                              className="p-1.5 rounded-[7px] hover:bg-bg-muted text-fg-muted hover:text-fg transition-colors"
                             >
                               <Pencil className="w-3.5 h-3.5" />
                             </button>
@@ -532,7 +530,8 @@ export default function Calendar() {
                                 ? deleteSession(e.id)
                                 : deleteEvent(e.id)
                             }
-                            className="p-1.5 rounded-lg hover:bg-danger/10 text-warning dark:text-fg-subtle hover:text-danger"
+                            aria-label={`Delete ${e.title}`}
+                            className="p-1.5 rounded-[7px] hover:bg-danger/10 text-warning hover:text-danger transition-colors"
                           >
                             <Trash2 className="w-3.5 h-3.5" />
                           </button>
