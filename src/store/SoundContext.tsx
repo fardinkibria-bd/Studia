@@ -50,7 +50,14 @@ const SOUNDS: FocusSound[] = SOUND_FILES.map((url) => {
  * Lives at the App level so the audio keeps playing while the user navigates
  * within the website. Fully independent from the Focus clocks/timers.
  */
-export function SoundProvider({ children }: { children: ReactNode }) {
+export function SoundProvider({
+  children,
+  readOnly = false,
+}: {
+  children: ReactNode;
+  /** No audio element/event listeners are created in miniature previews. */
+  readOnly?: boolean;
+}) {
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const [currentSound, setCurrentSound] = useState<string | null>(null);
   const [isPlaying, setIsPlaying] = useState(false);
@@ -66,16 +73,18 @@ export function SoundProvider({ children }: { children: ReactNode }) {
 
   /** Single shared Audio element — prevents multiple sounds playing at once. */
   const getAudio = useCallback((): HTMLAudioElement => {
+    if (readOnly) return new Audio();
     if (!audioRef.current) {
       audioRef.current = new Audio();
       audioRef.current.preload = 'auto';
     }
     return audioRef.current;
-  }, []);
+  }, [readOnly]);
 
   /** Play a specific sound; stops any currently playing sound first. */
   const play = useCallback(
     (src: string) => {
+      if (readOnly) return;
       const audio = getAudio();
       setErrorMsg(null);
       audio.pause();
@@ -90,11 +99,12 @@ export function SoundProvider({ children }: { children: ReactNode }) {
       setCurrentSound(src);
       setIsPlaying(true);
     },
-    [getAudio]
+    [getAudio, readOnly]
   );
 
   /** Stop playback and deselect the current sound. */
   const stop = useCallback(() => {
+    if (readOnly) return;
     const audio = audioRef.current;
     if (audio) {
       audio.pause();
@@ -103,11 +113,12 @@ export function SoundProvider({ children }: { children: ReactNode }) {
     setCurrentSound(null);
     setIsPlaying(false);
     setErrorMsg(null);
-  }, []);
+  }, [readOnly]);
 
   /** Toggle play/pause for a given sound; selecting a different sound switches to it. */
   const toggle = useCallback(
     (src: string) => {
+      if (readOnly) return;
       if (currentSound !== src) {
         play(src);
         return;
@@ -129,27 +140,30 @@ export function SoundProvider({ children }: { children: ReactNode }) {
         }
       }
     },
-    [currentSound, getAudio, play]
+    [currentSound, getAudio, play, readOnly]
   );
 
   /** Toggle native HTML5 looping. */
   const toggleLoop = useCallback(() => {
+    if (readOnly) return;
     setLoopEnabled((prev) => {
       const next = !prev;
       if (audioRef.current) audioRef.current.loop = next;
       return next;
     });
-  }, []);
+  }, [readOnly]);
 
   /** Set volume 0–1. */
   const setVolume = useCallback((v: number) => {
+    if (readOnly) return;
     const clamped = Math.min(1, Math.max(0, v));
     setVolumeState(clamped);
     if (audioRef.current) audioRef.current.volume = clamped;
-  }, []);
+  }, [readOnly]);
 
   // Sync UI state with audio element events + cleanup on unmount.
   useEffect(() => {
+    if (readOnly) return;
     const audio = getAudio();
     const onPlay = () => setIsPlaying(true);
     const onPause = () => setIsPlaying(false);
@@ -173,7 +187,7 @@ export function SoundProvider({ children }: { children: ReactNode }) {
       audio.src = '';
       audioRef.current = null;
     };
-  }, [getAudio]);
+  }, [getAudio, readOnly]);
 
   return (
     <SoundContext.Provider

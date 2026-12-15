@@ -11,6 +11,7 @@ import {
 import { useStore, uid } from '@/store/StoreContext';
 import { useToast } from '@/store/ToastContext';
 import { useAlarm } from '@/store/AlarmContext';
+import { usePreviewMode } from '@/store/PreviewModeContext';
 import { todayISO, computeStudyStreak } from '@/lib/utils';
 
 export type Mode = 'focus' | 'break';
@@ -284,6 +285,7 @@ function loadPersistedTool(): ToolMode {
 }
 
 export function FocusTimerProvider({ children }: { children: ReactNode }) {
+  const readOnly = usePreviewMode();
   const { data, update } = useStore();
   const { toast } = useToast();
   const { startAlarm, stopAlarm, notifyTimerStart, onOtherTimerStarted } = useAlarm();
@@ -291,20 +293,40 @@ export function FocusTimerProvider({ children }: { children: ReactNode }) {
   const focusMin = Math.max(1, data.settings.pomodoroFocus);
   const breakMin = Math.max(1, data.settings.pomodoroBreak);
 
-  const [tool, setToolState] = useState<ToolMode>(() => loadPersistedTool());
+  const [tool, setToolState] = useState<ToolMode>(() =>
+    readOnly ? 'pomodoro' : loadPersistedTool(),
+  );
 
   // Pomodoro state
   const [pomodoro, setPomodoro] = useState<PersistedPomodoro>(() =>
-    loadPersistedPomodoro(focusMin * 60)
+    readOnly
+      ? {
+          mode: 'focus',
+          running: false,
+          total: focusMin * 60,
+          remaining: focusMin * 60,
+          endAt: null,
+          subjectId: '',
+          completedRounds: 0,
+          cycle: { enabled: false, count: 2, current: 1, accumulatedFocus: 0, subjectId: null },
+          autoStartBreak: false,
+        }
+      : loadPersistedPomodoro(focusMin * 60),
   );
   const [cycleComplete, setCycleComplete] = useState(false);
 
   // Custom Timer state
-  const [timer, setTimer] = useState<PersistedTimer>(() => loadPersistedTimer());
+  const [timer, setTimer] = useState<PersistedTimer>(() =>
+    readOnly
+      ? { hours: 0, minutes: 25, seconds: 0, configured: true, running: false, total: 1500, remaining: 1500, endAt: null }
+      : loadPersistedTimer(),
+  );
 
   // Custom Stopwatch state
   const [stopwatch, setStopwatch] = useState<PersistedStopwatch>(() =>
-    loadPersistedStopwatch()
+    readOnly
+      ? { running: false, elapsed: 0, startTime: null, laps: [] }
+      : loadPersistedStopwatch(),
   );
 
   // Fallback initial subject ID once store subjects load if none is set
@@ -329,39 +351,43 @@ export function FocusTimerProvider({ children }: { children: ReactNode }) {
   // Persist tool selection
   const setTool = useCallback((t: ToolMode) => {
     setToolState(t);
+    if (readOnly) return;
     try {
       localStorage.setItem(STORAGE_TOOL, t);
     } catch {
       /* ignore */
     }
-  }, []);
+  }, [readOnly]);
 
   // Save Pomodoro state to storage
   useEffect(() => {
+    if (readOnly) return;
     try {
       localStorage.setItem(STORAGE_POMODORO, JSON.stringify(pomodoro));
     } catch {
       /* ignore */
     }
-  }, [pomodoro]);
+  }, [pomodoro, readOnly]);
 
   // Save Custom Timer state to storage
   useEffect(() => {
+    if (readOnly) return;
     try {
       localStorage.setItem(STORAGE_TIMER, JSON.stringify(timer));
     } catch {
       /* ignore */
     }
-  }, [timer]);
+  }, [timer, readOnly]);
 
   // Save Stopwatch state to storage
   useEffect(() => {
+    if (readOnly) return;
     try {
       localStorage.setItem(STORAGE_STOPWATCH, JSON.stringify(stopwatch));
     } catch {
       /* ignore */
     }
-  }, [stopwatch]);
+  }, [stopwatch, readOnly]);
 
   // Log session helper
   const logFocusSession = useCallback(
@@ -535,7 +561,7 @@ export function FocusTimerProvider({ children }: { children: ReactNode }) {
 
   // Pomodoro Ticking Interval
   useEffect(() => {
-    if (!pomodoro.running) return;
+    if (readOnly || !pomodoro.running) return;
 
     const tick = () => {
       const p = pomodoroRef.current;
@@ -552,11 +578,11 @@ export function FocusTimerProvider({ children }: { children: ReactNode }) {
     tick();
     const id = window.setInterval(tick, 250);
     return () => window.clearInterval(id);
-  }, [completePomodoroSegment, pomodoro.running]);
+  }, [completePomodoroSegment, pomodoro.running, readOnly]);
 
   // Custom Timer Ticking Interval
   useEffect(() => {
-    if (!timer.running) return;
+    if (readOnly || !timer.running) return;
 
     const tick = () => {
       const t = timerRef.current;
@@ -573,11 +599,11 @@ export function FocusTimerProvider({ children }: { children: ReactNode }) {
     tick();
     const id = window.setInterval(tick, 250);
     return () => window.clearInterval(id);
-  }, [completeCustomTimer, timer.running]);
+  }, [completeCustomTimer, timer.running, readOnly]);
 
   // Stopwatch Ticking Interval
   useEffect(() => {
-    if (!stopwatch.running) return;
+    if (readOnly || !stopwatch.running) return;
 
     const tick = () => {
       const s = stopwatchRef.current;
@@ -591,10 +617,11 @@ export function FocusTimerProvider({ children }: { children: ReactNode }) {
     tick();
     const id = window.setInterval(tick, 25);
     return () => window.clearInterval(id);
-  }, [stopwatch.running]);
+  }, [stopwatch.running, readOnly]);
 
   // Handle visibility change (returning to browser tab after backgrounding)
   useEffect(() => {
+    if (readOnly) return;
     const onVis = () => {
       if (document.hidden) return;
 
@@ -632,10 +659,11 @@ export function FocusTimerProvider({ children }: { children: ReactNode }) {
 
     document.addEventListener('visibilitychange', onVis);
     return () => document.removeEventListener('visibilitychange', onVis);
-  }, [completeCustomTimer, completePomodoroSegment]);
+  }, [completeCustomTimer, completePomodoroSegment, readOnly]);
 
   // Cross-tab coordination: pause timers when another browser tab starts one
   useEffect(() => {
+    if (readOnly) return;
     const unsub = onOtherTimerStarted(() => {
       setPomodoro((p) => {
         if (!p.running) return p;
@@ -651,14 +679,14 @@ export function FocusTimerProvider({ children }: { children: ReactNode }) {
       });
     });
     return unsub;
-  }, [onOtherTimerStarted]);
+  }, [onOtherTimerStarted, readOnly]);
 
   // Auto-hide the "cycle complete" indicator after 8s
   useEffect(() => {
-    if (!cycleComplete) return;
+    if (readOnly || !cycleComplete) return;
     const id = window.setTimeout(() => setCycleComplete(false), 8000);
     return () => window.clearTimeout(id);
-  }, [cycleComplete]);
+  }, [cycleComplete, readOnly]);
 
   // If settings focus/break durations change while idle, update the total/remaining
   useEffect(() => {

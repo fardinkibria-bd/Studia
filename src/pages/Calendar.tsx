@@ -52,7 +52,7 @@ type CalEvent = {
 };
 
 export default function Calendar() {
-  const { data, update } = useStore();
+  const { data, update, readOnly } = useStore();
   const { toast } = useToast();
   const { reducedMotion } = useTheme();
   const [view, setView] = useState<View>("month");
@@ -274,7 +274,7 @@ export default function Calendar() {
             <Segmented
               ariaLabel="Calendar view"
               value={view}
-              onChange={(v) => setView(v)}
+              onChange={(v) => !readOnly && setView(v)}
               className="hidden sm:inline-flex"
               options={[
                 { value: "month", label: "Month" },
@@ -282,7 +282,7 @@ export default function Calendar() {
                 { value: "day", label: "Day" },
               ]}
             />
-            <Button size="sm" onClick={() => openAddEvent()}>
+            <Button size="sm" onClick={() => !readOnly && openAddEvent()}>
               <Plus className="w-4 h-4" /> Add event
             </Button>
           </>
@@ -296,7 +296,7 @@ export default function Calendar() {
           </h3>
           <div className="flex items-center gap-1">
             <button
-              onClick={() => navigate(-1)}
+              onClick={() => !readOnly && navigate(-1)}
               aria-label="Previous period"
               className="w-8 h-8 rounded-[9px] hover:bg-bg-muted flex items-center justify-center text-fg-muted hover:text-fg transition-colors"
             >
@@ -304,6 +304,7 @@ export default function Calendar() {
             </button>
             <button
               onClick={() => {
+                if (readOnly) return;
                 setCursor(new Date());
                 setSelectedDate(todayStr);
               }}
@@ -312,7 +313,7 @@ export default function Calendar() {
               Today
             </button>
             <button
-              onClick={() => navigate(1)}
+              onClick={() => !readOnly && navigate(1)}
               aria-label="Next period"
               className="w-8 h-8 rounded-[9px] hover:bg-bg-muted flex items-center justify-center text-fg-muted hover:text-fg transition-colors"
             >
@@ -356,6 +357,7 @@ export default function Calendar() {
                   <button
                     key={i}
                     onClick={() => {
+                      if (readOnly) return;
                       selectDate(day.iso);
                       setView("day");
                     }}
@@ -421,7 +423,7 @@ export default function Calendar() {
                       {dayEvents.map((e) => (
                         <button
                           key={e.id}
-                          onClick={() => setSelectedEvent(e)}
+                          onClick={() => !readOnly && setSelectedEvent(e)}
                           className="w-full text-left p-1.5 rounded-[7px] text-xs transition-colors hover:brightness-95 dark:hover:brightness-125"
                           style={{
                             backgroundColor: `color-mix(in srgb, ${typeColor[e.type]} 12%, transparent)`,
@@ -439,7 +441,7 @@ export default function Calendar() {
                         </button>
                       ))}
                       <button
-                        onClick={() => openAddEvent(day.iso)}
+                        onClick={() => !readOnly && openAddEvent(day.iso)}
                         className="w-full text-left p-1.5 rounded-[7px] text-xs text-fg-subtle hover:text-fg border border-transparent hover:border-border-default transition-colors"
                       >
                         + Add
@@ -459,7 +461,7 @@ export default function Calendar() {
               <p className="font-display text-base text-fg">
                 {formatDateLong(selectedDate)}
               </p>
-              <Button size="sm" onClick={() => openAddEvent(selectedDate)}>
+              <Button size="sm" onClick={() => !readOnly && openAddEvent(selectedDate)}>
                 <Plus className="w-4 h-4" /> Add event
               </Button>
             </div>
@@ -471,7 +473,7 @@ export default function Calendar() {
                   variant="secondary"
                   size="sm"
                   className="mt-4"
-                  onClick={() => openAddEvent(selectedDate)}
+                  onClick={() => !readOnly && openAddEvent(selectedDate)}
                 >
                   <Plus className="w-4 h-4" /> Add event
                 </Button>
@@ -489,7 +491,7 @@ export default function Calendar() {
                       className="w-full flex items-center gap-3 p-3 rounded-[10px] border border-border-default hover:border-border-strong transition-colors"
                     >
                       <button
-                        onClick={() => setSelectedEvent(e)}
+                        onClick={() => !readOnly && setSelectedEvent(e)}
                         className="flex-1 flex items-center gap-3 text-left min-w-0"
                       >
                         <div
@@ -517,7 +519,7 @@ export default function Calendar() {
                         <div className="flex items-center gap-1 shrink-0">
                           {e.type === "custom" && (
                             <button
-                              onClick={() => openEditEvent(e)}
+                              onClick={() => !readOnly && openEditEvent(e)}
                               aria-label={`Edit ${e.title}`}
                               className="p-1.5 rounded-[7px] hover:bg-bg-muted text-fg-muted hover:text-fg transition-colors"
                             >
@@ -555,7 +557,7 @@ export default function Calendar() {
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               className="absolute inset-0 bg-black/40 backdrop-blur-sm"
-              onClick={() => setSelectedEvent(null)}
+              onClick={() => !readOnly && setSelectedEvent(null)}
             />
             <motion.div
               initial={
@@ -584,7 +586,7 @@ export default function Calendar() {
                     </Badge>
                   </div>
                   <button
-                    onClick={() => setSelectedEvent(null)}
+                    onClick={() => !readOnly && setSelectedEvent(null)}
                     className="text-fg-subtle hover:text-fg"
                   >
                     <X className="w-5 h-5" />
@@ -645,6 +647,7 @@ export default function Calendar() {
                         variant="secondary"
                         size="sm"
                         onClick={() => {
+                          if (readOnly) return;
                           openEditEvent(selectedEvent);
                           setSelectedEvent(null);
                         }}
@@ -681,7 +684,7 @@ export default function Calendar() {
               setEventModalOpen(false);
               setEditingEvent(null);
             }}
-            onSave={saveEvent}
+            onSave={(event) => !readOnly && saveEvent(event)}
           />
         )}
       </AnimatePresence>

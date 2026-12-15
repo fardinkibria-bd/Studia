@@ -39,7 +39,14 @@ interface AlarmContextValue {
 
 const AlarmContext = createContext<AlarmContextValue | null>(null);
 
-export function AlarmProvider({ children }: { children: ReactNode }) {
+export function AlarmProvider({
+  children,
+  readOnly = false,
+}: {
+  children: ReactNode;
+  /** Suppress cross-tab, storage, audio and timer listeners in previews. */
+  readOnly?: boolean;
+}) {
   const [alarm, setAlarm] = useState<AlarmState>(IDLE_ALARM);
   const [autoplayBlocked, setAutoplayBlocked] = useState(false);
 
@@ -85,6 +92,7 @@ export function AlarmProvider({ children }: { children: ReactNode }) {
   }, [getAudio]);
 
   const startAlarm = useCallback(() => {
+    if (readOnly) return;
     stopAudio();
     try {
       localStorage.removeItem(HEARTBEAT_KEY);
@@ -105,9 +113,10 @@ export function AlarmProvider({ children }: { children: ReactNode }) {
     }
     channelRef.current?.postMessage({ type: 'alarm-start', fromTab: TAB_ID, state: next });
     void playAudio();
-  }, [playAudio, setAlarmState, stopAudio]);
+  }, [playAudio, readOnly, setAlarmState, stopAudio]);
 
   const stopAlarm = useCallback(() => {
+    if (readOnly) return;
     stopAudio();
     setAlarmState(IDLE_ALARM);
     try {
@@ -117,15 +126,15 @@ export function AlarmProvider({ children }: { children: ReactNode }) {
       /* ignore */
     }
     channelRef.current?.postMessage({ type: 'alarm-stop', fromTab: TAB_ID });
-  }, [setAlarmState, stopAudio]);
+  }, [readOnly, setAlarmState, stopAudio]);
 
   const retrySound = useCallback(() => {
-    void playAudio();
-  }, [playAudio]);
+    if (!readOnly) void playAudio();
+  }, [playAudio, readOnly]);
 
   const notifyTimerStart = useCallback(() => {
-    channelRef.current?.postMessage({ type: 'timer-start', fromTab: TAB_ID, at: Date.now() });
-  }, []);
+    if (!readOnly) channelRef.current?.postMessage({ type: 'timer-start', fromTab: TAB_ID, at: Date.now() });
+  }, [readOnly]);
 
   const onOtherTimerStarted = useCallback((cb: (startedAt: number) => void) => {
     timerListenersRef.current.add(cb);
@@ -136,6 +145,7 @@ export function AlarmProvider({ children }: { children: ReactNode }) {
 
   // Cross-tab coordination: BroadcastChannel + localStorage fallback.
   useEffect(() => {
+    if (readOnly) return;
     let channel: BroadcastChannel | null = null;
     if (typeof BroadcastChannel !== 'undefined') {
       channel = new BroadcastChannel(CHANNEL_NAME);
@@ -223,11 +233,11 @@ export function AlarmProvider({ children }: { children: ReactNode }) {
       window.removeEventListener('storage', onStorage);
       stopAudio();
     };
-  }, [playAudio, setAlarmState, stopAudio]);
+  }, [playAudio, readOnly, setAlarmState, stopAudio]);
 
   // Heartbeat + dead-owner takeover.
   useEffect(() => {
-    if (!alarm.active) return;
+    if (readOnly || !alarm.active) return;
 
     if (alarm.ownerTabId === TAB_ID) {
       const write = () => {
@@ -272,10 +282,11 @@ export function AlarmProvider({ children }: { children: ReactNode }) {
     };
     const id = window.setInterval(check, 5000);
     return () => window.clearInterval(id);
-  }, [alarm, playAudio, setAlarmState]);
+  }, [alarm, playAudio, readOnly, setAlarmState]);
 
   // Re-sync audio state when the tab becomes visible again.
   useEffect(() => {
+    if (readOnly) return;
     const onVis = () => {
       if (document.hidden) return;
       const a = alarmRef.current;
@@ -290,7 +301,7 @@ export function AlarmProvider({ children }: { children: ReactNode }) {
     };
     document.addEventListener('visibilitychange', onVis);
     return () => document.removeEventListener('visibilitychange', onVis);
-  }, [playAudio, stopAudio]);
+  }, [playAudio, readOnly, stopAudio]);
 
   return (
     <AlarmContext.Provider

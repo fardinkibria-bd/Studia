@@ -29,7 +29,7 @@ import { relativeDue, daysUntil, priorityRank, todayISO } from "@/lib/utils";
 import type { Todo, Priority } from "@/types";
 
 export default function Todo() {
-  const { data, update } = useStore();
+  const { data, update, readOnly } = useStore();
   const { toast } = useToast();
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState<string>("all");
@@ -121,7 +121,7 @@ export default function Todo() {
         title="To-do list"
         description="Keep track of your daily tasks and get things done."
         actions={
-          <Button onClick={openAdd}>
+          <Button onClick={() => !readOnly && openAdd()}>
             <Plus className="w-4 h-4" /> Add task
           </Button>
         }
@@ -141,7 +141,7 @@ export default function Todo() {
                     <input
                       type="text"
                       value={search}
-                      onChange={(e) => setSearch(e.target.value)}
+                      onChange={(e) => !readOnly && setSearch(e.target.value)}
                       placeholder="Search tasks"
                       className="w-full h-11 pl-10 pr-3 rounded-[10px] border border-border-default bg-bg-elevated text-sm text-fg placeholder:text-fg-subtle hover:border-border-strong focus:border-fg focus-visible:outline-none transition-colors"
                     />
@@ -149,7 +149,7 @@ export default function Todo() {
                   <Select
                     value={sortBy}
                     onChange={(e) =>
-                      setSortBy(e.target.value as "due" | "priority" | "title")
+                      !readOnly && setSortBy(e.target.value as "due" | "priority" | "title")
                     }
                     className="sm:w-44"
                   >
@@ -162,7 +162,7 @@ export default function Todo() {
                   <Segmented
                     ariaLabel="Task status filter"
                     value={statusFilter}
-                    onChange={(v) => setStatusFilter(v)}
+                    onChange={(v) => !readOnly && setStatusFilter(v)}
                     options={(["all", "pending", "completed"] as const).map(
                       (s) => ({
                         value: s,
@@ -179,7 +179,7 @@ export default function Todo() {
                   />
                   <Select
                     value={priorityFilter}
-                    onChange={(e) => setPriorityFilter(e.target.value)}
+                    onChange={(e) => !readOnly && setPriorityFilter(e.target.value)}
                     className="h-8 w-auto text-xs py-1 pb-1"
                   >
                     <option value="all">All priorities</option>
@@ -210,7 +210,7 @@ export default function Todo() {
                   }
                   action={
                     data.todos.length === 0 ? (
-                      <Button onClick={openAdd}>
+                      <Button onClick={() => !readOnly && openAdd()}>
                         <Plus className="w-4 h-4" /> Add task
                       </Button>
                     ) : undefined
@@ -259,6 +259,7 @@ export default function Todo() {
                         <>
                           <button
                             onClick={() => {
+                              if (readOnly) return;
                               setEditing({ ...t });
                               setModalOpen(true);
                             }}
@@ -268,7 +269,7 @@ export default function Todo() {
                             <Pencil className="w-3.5 h-3.5" />
                           </button>
                           <button
-                            onClick={() => deleteTodo(t.id)}
+                            onClick={() => !readOnly && deleteTodo(t.id)}
                             aria-label={`Delete ${t.title}`}
                             className="p-1.5 rounded-[7px] text-warning hover:text-danger hover:bg-danger/10 transition-colors"
                           >
@@ -278,7 +279,7 @@ export default function Todo() {
                       ),
                     };
                   })}
-                  onCheckedChange={toggleTodo}
+                  onCheckedChange={(id) => !readOnly && toggleTodo(id)}
                 />
               )}
             </div>
@@ -332,7 +333,7 @@ export default function Todo() {
               setModalOpen(false);
               setEditing(null);
             }}
-            onSave={saveTodo}
+            onSave={(todo) => !readOnly && saveTodo(todo)}
           />
         )}
       </AnimatePresence>

@@ -1,6 +1,5 @@
-import { motion } from "framer-motion";
-import { Sun, Moon, ChevronLeft, Flame } from "lucide-react";
-import { useTheme } from "@/store/ThemeContext";
+import { /*Sun, Moon,*/ ChevronLeft, Flame } from "lucide-react";
+// import { useTheme } from "@/store/ThemeContext";
 import { useStore } from "@/store/StoreContext";
 import { NAV_ITEMS } from "@/lib/nav";
 import { activeStreak, cn } from "@/lib/utils";
@@ -17,7 +16,6 @@ interface TopBarProps {
  * and the menu button. The streak sits in a quiet bordered pill.
  */
 export function TopBar({ current, onOpenMobileNav, onBack }: TopBarProps) {
-  const { theme, toggle, reducedMotion } = useTheme();
   const { data } = useStore();
   const navItem = NAV_ITEMS.find((n) => n.id === current);
 

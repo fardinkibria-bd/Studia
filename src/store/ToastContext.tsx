@@ -31,23 +31,31 @@ const colors: Record<ToastType, string> = {
   warning: 'text-warning',
 };
 
-export function ToastProvider({ children }: { children: ReactNode }) {
+export function ToastProvider({
+  children,
+  readOnly = false,
+}: {
+  children: ReactNode;
+  /** Suppress toast state and timers in isolated read-only previews. */
+  readOnly?: boolean;
+}) {
   const [toasts, setToasts] = useState<Toast[]>([]);
 
   const toast = useCallback((message: string, type: ToastType = 'success') => {
+    if (readOnly) return;
     const id = `${Date.now()}${Math.random()}`;
     setToasts((prev) => [...prev, { id, message, type }]);
     setTimeout(() => {
       setToasts((prev) => prev.filter((t) => t.id !== id));
     }, 3500);
-  }, []);
+  }, [readOnly]);
 
   const dismiss = (id: string) => setToasts((prev) => prev.filter((t) => t.id !== id));
 
   return (
     <ToastContext.Provider value={{ toast }}>
       {children}
-      <div className="fixed bottom-4 right-4 z-[100] flex flex-col gap-2 pointer-events-none">
+      {!readOnly && <div className="fixed bottom-4 right-4 z-[100] flex flex-col gap-2 pointer-events-none">
         <AnimatePresence>
           {toasts.map((t) => {
             const Icon = icons[t.type];
@@ -69,7 +77,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
             );
           })}
         </AnimatePresence>
-      </div>
+      </div>}
     </ToastContext.Provider>
   );
 }

@@ -18,6 +18,7 @@ interface StoreContextValue {
   update: (fn: Updater) => void;
   reset: () => void;
   loading: boolean;
+  readOnly: boolean;
 }
 
 const StoreContext = createContext<StoreContextValue | null>(null);
@@ -118,25 +119,37 @@ function loadData(): AppData {
   return EMPTY_DATA;
 }
 
-export function StoreProvider({ children }: { children: ReactNode }) {
+interface StoreProviderProps {
+  children: ReactNode;
+  /**
+   * Read-only mode used by the landing-page miniature previews. When supplied,
+   * `data` is this object, `update`/`reset` are no-ops and NOTHING is read from
+   * or written to localStorage — so a preview mount can render the real pages
+   * without ever touching (or persisting over) the user's live planner data.
+   */
+  dataOverride?: AppData;
+}
+
+export function StoreProvider({ children, dataOverride }: StoreProviderProps) {
   const [data, setData] = useState<AppData>(EMPTY_DATA);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(!dataOverride);
 
   useEffect(() => {
+    if (dataOverride) return;
     const loaded = loadData();
     setData({
       ...loaded,
       routines: resetStaticRoutines(loaded.routines),
     });
     setLoading(false);
-  }, []);
+  }, [dataOverride]);
 
   const externalChangeAt = useRef(0);
 
   // Listen for changes made by another tab. Cancel stale queued writes and
   // give the incoming external state a short settling window before saving.
   useEffect(() => {
-    if (loading) return;
+    if (loading || dataOverride) return;
     const onStorage = (event: StorageEvent) => {
       if (event.key !== STORAGE_KEY || !event.newValue) return;
       try {
@@ -152,11 +165,11 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     };
     window.addEventListener('storage', onStorage);
     return () => window.removeEventListener('storage', onStorage);
-  }, [loading]);
+  }, [loading, dataOverride]);
 
   // Debounced save to avoid excessive writes.
   useEffect(() => {
-    if (loading) return;
+    if (loading || dataOverride) return;
     const delay = Math.max(150, 250 - (Date.now() - externalChangeAt.current));
     const timer = window.setTimeout(() => {
       try {
@@ -166,26 +179,39 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       }
     }, delay);
     return () => window.clearTimeout(timer);
-  }, [data, loading]);
+  }, [data, loading, dataOverride]);
 
-  const update = useCallback((fn: Updater) => {
-    setData((prev) => {
-      const next = structuredClone(prev);
-      fn(next);
-      return next;
-    });
-  }, []);
+  const update = useCallback(
+    (fn: Updater) => {
+      if (dataOverride) return;
+      setData((prev) => {
+        const next = structuredClone(prev);
+        fn(next);
+        return next;
+      });
+    },
+    [dataOverride],
+  );
 
   const reset = useCallback(() => {
+    if (dataOverride) return;
     try {
       localStorage.removeItem(STORAGE_KEY);
       LEGACY_KEYS.forEach((k) => localStorage.removeItem(k));
     } catch { /* ignore */ }
     setData(EMPTY_DATA);
-  }, []);
+  }, [dataOverride]);
 
   return (
-    <StoreContext.Provider value={{ data, update, reset, loading }}>
+    <StoreContext.Provider
+      value={{
+        data: dataOverride ?? data,
+        update,
+        reset,
+        loading: dataOverride ? false : loading,
+        readOnly: Boolean(dataOverride),
+      }}
+    >
       {children}
     </StoreContext.Provider>
   );
@@ -195,6 +221,11 @@ export function useStore() {
   const ctx = useContext(StoreContext);
   if (!ctx) throw new Error('useStore must be used within StoreProvider');
   return ctx;
+}
+
+export function usePreviewData() {
+  const ctx = useContext(StoreContext);
+  return ctx?.readOnly ? ctx.data : null;
 }
 
 export function uid(): string {

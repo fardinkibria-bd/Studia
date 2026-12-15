@@ -7,8 +7,11 @@ import { ErrorBoundary } from "./components/ErrorBoundary";
 
 import "./index.css";
 
-// Register service worker for PWA offline support
-if ("serviceWorker" in navigator) {
+// Register service worker for PWA offline support.
+// Only in production builds: vite-plugin-pwa generates /sw.js at build time,
+// so in dev this fetch resolves to index.html and the browser rejects it with
+// an unsupported MIME type (and then keeps a stale precache around).
+if ("serviceWorker" in navigator && import.meta.env.PROD) {
   window.addEventListener("load", () => {
     navigator.serviceWorker
       .register("/sw.js")

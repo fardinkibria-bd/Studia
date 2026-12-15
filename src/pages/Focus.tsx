@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import { useStore } from "@/store/StoreContext";
 import { useTheme } from "@/store/ThemeContext";
+import { usePreviewMode } from "@/store/PreviewModeContext";
 import {
   useFocusTimer,
   type ToolMode,
@@ -35,6 +36,7 @@ import { getSubjectById, formatDate, todayISO, daysUntil } from "@/lib/utils";
 export default function Focus() {
   const { data } = useStore();
   const { reducedMotion } = useTheme();
+  const previewMode = usePreviewMode();
 
   const {
     tool,
@@ -116,7 +118,7 @@ export default function Focus() {
           ariaLabel="Focus tool"
           className="mb-6"
           value={tool}
-          onChange={(v) => setTool(v as ToolMode)}
+          onChange={(v) => !previewMode && setTool(v as ToolMode)}
           options={[
             {
               value: "pomodoro",
@@ -161,7 +163,7 @@ export default function Focus() {
                 <Segmented
                   ariaLabel="Pomodoro mode"
                   value={mode}
-                  onChange={(v) => switchPomodoroMode(v)}
+                  onChange={(v) => !previewMode && switchPomodoroMode(v)}
                   options={[
                     {
                       value: "focus",
@@ -228,14 +230,14 @@ export default function Focus() {
                 <Button
                   variant="secondary"
                   size="icon"
-                  onClick={resetPomodoro}
+                  onClick={() => !previewMode && resetPomodoro()}
                   aria-label="Reset"
                 >
                   <RotateCcw className="w-5 h-5 text-brand-500/85" />
                 </Button>
                 <Button
                   size="lg"
-                  onClick={togglePomodoro}
+                  onClick={() => !previewMode && togglePomodoro()}
                   className="w-20 h-20 rounded-full"
                 >
                   {pomodoroRunning ? (
@@ -247,7 +249,7 @@ export default function Focus() {
                 <Button
                   variant="secondary"
                   size="icon"
-                  onClick={skipPomodoro}
+                  onClick={() => !previewMode && skipPomodoro()}
                   aria-label="Skip"
                 >
                   <SkipForward className="w-5 h-5 text-brand-500/85" />
@@ -256,7 +258,7 @@ export default function Focus() {
                   <Button
                     variant="secondary"
                     size="icon"
-                    onClick={stopCycle}
+                    onClick={() => !previewMode && stopCycle()}
                     aria-label="Stop cycle"
                   >
                     <StopCircle className="w-5 h-5 text-danger" />
@@ -269,7 +271,7 @@ export default function Focus() {
                 <div className="grid grid-cols-[1fr,auto] gap-2">
                   <Select
                     value={subjectId}
-                    onChange={(e) => setSubjectId(e.target.value)}
+                    onChange={(e) => !previewMode && setSubjectId(e.target.value)}
                     aria-label="Select subject"
                     className="h-10 text-sm"
                   >
@@ -283,7 +285,7 @@ export default function Focus() {
                   <Button
                     variant={cycleActive ? "secondary" : "outline"}
                     size="md"
-                    onClick={openCycleModal}
+                    onClick={() => !previewMode && openCycleModal()}
                     aria-label="Configure cycle"
                     title="Configure Pomodoro cycle"
                     className="h-10 px-3"
@@ -405,8 +407,8 @@ export default function Focus() {
         <CycleModal
           draft={cycleDraft}
           onDraftChange={setCycleDraft}
-          onClose={() => setCycleModalOpen(false)}
-          onSave={handleSaveCycleConfig}
+          onClose={() => !previewMode && setCycleModalOpen(false)}
+          onSave={() => !previewMode && handleSaveCycleConfig()}
         />
       )}
     </div>
@@ -509,6 +511,7 @@ function CycleModal({
 
 function CustomTimer() {
   const { reducedMotion } = useTheme();
+  const previewMode = usePreviewMode();
   const {
     timerHours,
     timerMinutes,
@@ -540,7 +543,7 @@ function CustomTimer() {
         value={value}
         disabled={timerRunning}
         onChange={(e) =>
-          setter(Math.min(Math.max(0, Number(e.target.value) || 0), max))
+          !previewMode && setter(Math.min(Math.max(0, Number(e.target.value) || 0), max))
         }
         className="w-20 h-14 text-center font-display text-2xl font-medium rounded-[10px] border border-border-default bg-bg-elevated text-fg tabular-nums focus:outline-none focus:border-fg disabled:opacity-50"
       />
@@ -576,7 +579,7 @@ function CustomTimer() {
           </div>
           <Button
             size="lg"
-            onClick={startCustomTimer}
+            onClick={() => !previewMode && startCustomTimer()}
             disabled={timerHours * 3600 + timerMinutes * 60 + timerSeconds <= 0}
             className="w-20 h-20 rounded-full"
           >
@@ -589,7 +592,7 @@ function CustomTimer() {
             <div className="w-10" aria-hidden="true"></div>
             <Button
               size="lg"
-              onClick={timerRunning ? pauseCustomTimer : resumeCustomTimer}
+              onClick={() => !previewMode && (timerRunning ? pauseCustomTimer() : resumeCustomTimer())}
               className="w-20 h-20 rounded-full"
             >
               {timerRunning ? (
@@ -601,7 +604,7 @@ function CustomTimer() {
             <Button
               variant="secondary"
               size="icon"
-              onClick={resetCustomTimer}
+              onClick={() => !previewMode && resetCustomTimer()}
               aria-label="Reset"
             >
               <RotateCcw className="w-5 h-5" />
@@ -615,6 +618,7 @@ function CustomTimer() {
 
 function CustomStopwatch() {
   const { reducedMotion } = useTheme();
+  const previewMode = usePreviewMode();
   const {
     stopwatchRunning,
     stopwatchTimeStr,
@@ -646,14 +650,14 @@ function CustomStopwatch() {
         <Button
           variant="secondary"
           size="icon"
-          onClick={resetStopwatch}
+          onClick={() => !previewMode && resetStopwatch()}
           aria-label="Reset"
         >
           <RotateCcw className="w-5 h-5" />
         </Button>
         <Button
           size="lg"
-          onClick={toggleStopwatch}
+          onClick={() => !previewMode && toggleStopwatch()}
           className="w-20 h-20 rounded-full"
         >
           {stopwatchRunning ? (
@@ -665,7 +669,7 @@ function CustomStopwatch() {
         <Button
           variant="secondary"
           size="md"
-          onClick={addStopwatchLap}
+          onClick={() => !previewMode && addStopwatchLap()}
           aria-label="Lap"
           disabled={!stopwatchRunning}
         >

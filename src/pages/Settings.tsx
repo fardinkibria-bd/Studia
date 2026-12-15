@@ -27,7 +27,7 @@ import type { Subject } from "@/types";
 
 export default function Settings() {
   const { data, update, reset } = useStore();
-  const { theme, setTheme, reducedMotion, setReducedMotion } = useTheme();
+  const { reducedMotion, setReducedMotion } = useTheme();
   const { toast } = useToast();
   const [subjectModal, setSubjectModal] = useState(false);
   const [editingSubject, setEditingSubject] = useState<Subject | null>(null);

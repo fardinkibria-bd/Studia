@@ -44,7 +44,7 @@ const variantClasses: Record<Variant, string> = {
   danger:
     "bg-danger text-white hover:bg-danger/90 dark:bg-danger dark:text-bg-base",
   outline:
-    "border border-border-default text-fg bg-transparent hover:bg-bg-muted hover:border-border-strong",
+    "btn-split border border-border-default text-fg bg-transparent hover:bg-transparent hover:border-border-strong [--btn-fill:var(--btn-fill-dark)] [--btn-split-text:var(--color-on-dark)] [--btn-split-text-dark:var(--color-ink)]",
   success:
     "bg-brand-800 text-white border border-transparent shadow-soft hover:bg-brand-700 dark:bg-fg dark:text-bg-base dark:hover:bg-fg/90",
 };
